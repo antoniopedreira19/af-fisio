@@ -15,6 +15,82 @@ export type Database = {
   }
   public: {
     Tables: {
+      consultas: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          cancelada_em: string | null
+          concluida_em: string | null
+          criado_em: string
+          criado_por: string | null
+          fim_em: string
+          fisioterapeuta_id: string | null
+          id: string
+          inicio_em: string
+          observacoes: string | null
+          paciente_id: string
+          preco_cobrado: number
+          servico_id: string
+          status: Database["public"]["Enums"]["status_consulta"]
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cancelada_em?: string | null
+          concluida_em?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          fim_em: string
+          fisioterapeuta_id?: string | null
+          id?: string
+          inicio_em: string
+          observacoes?: string | null
+          paciente_id: string
+          preco_cobrado: number
+          servico_id: string
+          status?: Database["public"]["Enums"]["status_consulta"]
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cancelada_em?: string | null
+          concluida_em?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          fim_em?: string
+          fisioterapeuta_id?: string | null
+          id?: string
+          inicio_em?: string
+          observacoes?: string | null
+          paciente_id?: string
+          preco_cobrado?: number
+          servico_id?: string
+          status?: Database["public"]["Enums"]["status_consulta"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultas_fisioterapeuta_id_fkey"
+            columns: ["fisioterapeuta_id"]
+            isOneToOne: false
+            referencedRelation: "fisioterapeutas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultas_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultas_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       eventos_auditoria_acesso: {
         Row: {
           id: string
@@ -36,6 +112,243 @@ export type Database = {
           ocorrido_em?: string
           tipo_evento?: Database["public"]["Enums"]["tipo_evento_auditoria_acesso"]
           usuario_id?: string | null
+        }
+        Relationships: []
+      }
+      fisioterapeutas: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          email: string | null
+          id: string
+          nome_completo: string
+          registro_profissional: string | null
+          telefone: string | null
+          user_id: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          email?: string | null
+          id?: string
+          nome_completo: string
+          registro_profissional?: string | null
+          telefone?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          email?: string | null
+          id?: string
+          nome_completo?: string
+          registro_profissional?: string | null
+          telefone?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      historico_mudancas_consulta: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          consulta_id: string
+          fim_anterior: string | null
+          fim_novo: string | null
+          fisioterapeuta_anterior: string | null
+          fisioterapeuta_novo: string | null
+          id: string
+          inicio_anterior: string | null
+          inicio_novo: string | null
+          motivo: string | null
+          status_anterior: Database["public"]["Enums"]["status_consulta"] | null
+          status_novo: Database["public"]["Enums"]["status_consulta"] | null
+          tipo_mudanca: Database["public"]["Enums"]["tipo_mudanca_consulta"]
+        }
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          consulta_id: string
+          fim_anterior?: string | null
+          fim_novo?: string | null
+          fisioterapeuta_anterior?: string | null
+          fisioterapeuta_novo?: string | null
+          id?: string
+          inicio_anterior?: string | null
+          inicio_novo?: string | null
+          motivo?: string | null
+          status_anterior?:
+            | Database["public"]["Enums"]["status_consulta"]
+            | null
+          status_novo?: Database["public"]["Enums"]["status_consulta"] | null
+          tipo_mudanca: Database["public"]["Enums"]["tipo_mudanca_consulta"]
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          consulta_id?: string
+          fim_anterior?: string | null
+          fim_novo?: string | null
+          fisioterapeuta_anterior?: string | null
+          fisioterapeuta_novo?: string | null
+          id?: string
+          inicio_anterior?: string | null
+          inicio_novo?: string | null
+          motivo?: string | null
+          status_anterior?:
+            | Database["public"]["Enums"]["status_consulta"]
+            | null
+          status_novo?: Database["public"]["Enums"]["status_consulta"] | null
+          tipo_mudanca?: Database["public"]["Enums"]["tipo_mudanca_consulta"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historico_mudancas_consulta_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: false
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      idempotencia_mutacoes: {
+        Row: {
+          chave: string
+          criado_em: string
+          resultado: Json
+          usuario_id: string
+        }
+        Insert: {
+          chave: string
+          criado_em?: string
+          resultado: Json
+          usuario_id: string
+        }
+        Update: {
+          chave?: string
+          criado_em?: string
+          resultado?: Json
+          usuario_id?: string
+        }
+        Relationships: []
+      }
+      pacientes: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          atualizado_por: string | null
+          cpf: string | null
+          criado_em: string
+          criado_por: string | null
+          data_nascimento: string | null
+          email: string | null
+          endereco_bairro: string | null
+          endereco_cep: string | null
+          endereco_cidade: string | null
+          endereco_complemento: string | null
+          endereco_logradouro: string | null
+          endereco_numero: string | null
+          endereco_uf: string | null
+          id: string
+          nome_completo: string
+          nome_responsavel: string | null
+          observacoes: string | null
+          telefone: string
+          telefone_responsavel: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cpf?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data_nascimento?: string | null
+          email?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_complemento?: string | null
+          endereco_logradouro?: string | null
+          endereco_numero?: string | null
+          endereco_uf?: string | null
+          id?: string
+          nome_completo: string
+          nome_responsavel?: string | null
+          observacoes?: string | null
+          telefone: string
+          telefone_responsavel?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cpf?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data_nascimento?: string | null
+          email?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_complemento?: string | null
+          endereco_logradouro?: string | null
+          endereco_numero?: string | null
+          endereco_uf?: string | null
+          id?: string
+          nome_completo?: string
+          nome_responsavel?: string | null
+          observacoes?: string | null
+          telefone?: string
+          telefone_responsavel?: string | null
+        }
+        Relationships: []
+      }
+      servicos: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          descricao: string | null
+          duracao_minutos: number
+          id: string
+          nome: string
+          preco: number
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          duracao_minutos: number
+          id?: string
+          nome: string
+          preco: number
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          duracao_minutos?: number
+          id?: string
+          nome?: string
+          preco?: number
         }
         Relationships: []
       }
@@ -65,6 +378,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      fisioterapeuta_do_usuario_atual: { Args: never; Returns: string }
       tem_papel: {
         Args: { verificar_papel: Database["public"]["Enums"]["papel_usuario"] }
         Returns: boolean
@@ -72,11 +386,22 @@ export type Database = {
     }
     Enums: {
       papel_usuario: "recepcao" | "fisioterapeuta" | "gestor" | "admin_tecnico"
+      status_consulta:
+        | "agendada"
+        | "confirmada"
+        | "concluida"
+        | "cancelada"
+        | "falta"
       tipo_evento_auditoria_acesso:
         | "login.sucesso"
         | "login.falha"
         | "logout"
         | "acesso.negado"
+      tipo_mudanca_consulta:
+        | "criacao"
+        | "status"
+        | "remarcacao"
+        | "atribuicao_fisio"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -205,11 +530,24 @@ export const Constants = {
   public: {
     Enums: {
       papel_usuario: ["recepcao", "fisioterapeuta", "gestor", "admin_tecnico"],
+      status_consulta: [
+        "agendada",
+        "confirmada",
+        "concluida",
+        "cancelada",
+        "falta",
+      ],
       tipo_evento_auditoria_acesso: [
         "login.sucesso",
         "login.falha",
         "logout",
         "acesso.negado",
+      ],
+      tipo_mudanca_consulta: [
+        "criacao",
+        "status",
+        "remarcacao",
+        "atribuicao_fisio",
       ],
     },
   },
