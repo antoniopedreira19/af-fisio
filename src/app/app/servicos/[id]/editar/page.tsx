@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarServicoPorId } from "@/modules/services/server/servico-queries";
@@ -25,8 +26,11 @@ export default async function EditarServicoPage({
 
   return (
     <>
-      <Topbar titulo={`Editar ${servico.nome}`} />
-      <main className="mx-auto w-full max-w-xl p-4 sm:p-6 lg:p-8">
+      <Topbar
+        antes={<BotaoVoltar href={`/app/servicos/${servico.id}`} rotulo="Voltar para o serviço" />}
+        titulo={`Editar ${servico.nome}`}
+      />
+      <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
         <FormularioServico modo="editar" servico={servico} />
       </main>
     </>

@@ -84,7 +84,7 @@ export default async function AppHome() {
         titulo="Início"
         descricao="Painel operacional da clínica"
       />
-      <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
         <section>
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">
             Bem-vindo(a)

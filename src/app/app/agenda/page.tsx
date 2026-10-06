@@ -98,7 +98,7 @@ export default async function AgendaPage({
           ) : null
         }
       />
-      <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
         <NavegacaoDia dataAtual={data} />
 
         {semFisio > 0 ? (

@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarPacientePorId } from "@/modules/patients/server/paciente-queries";
@@ -46,6 +47,7 @@ export default async function PacienteDetalhePage({
   return (
     <>
       <Topbar
+        antes={<BotaoVoltar href="/app/pacientes" rotulo="Voltar para pacientes" />}
         titulo={paciente.nome_completo}
         descricao={paciente.ativo ? "Paciente ativo" : "Paciente arquivado"}
         acoes={
@@ -61,7 +63,7 @@ export default async function PacienteDetalhePage({
           ) : null
         }
       />
-      <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
             <CardHeader>

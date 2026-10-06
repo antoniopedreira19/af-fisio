@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarServicoPorId } from "@/modules/services/server/servico-queries";
@@ -37,6 +38,7 @@ export default async function ServicoDetalhePage({
   return (
     <>
       <Topbar
+        antes={<BotaoVoltar href="/app/servicos" rotulo="Voltar para serviços" />}
         titulo={servico.nome}
         descricao={servico.ativo ? "Serviço ativo" : "Serviço arquivado"}
         acoes={
@@ -52,7 +54,7 @@ export default async function ServicoDetalhePage({
           ) : null
         }
       />
-      <main className="mx-auto w-full max-w-2xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-base">Detalhes</CardTitle>

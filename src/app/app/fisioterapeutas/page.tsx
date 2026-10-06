@@ -42,7 +42,7 @@ export default async function FisioterapeutasPage() {
           ) : null
         }
       />
-      <main className="mx-auto w-full max-w-5xl p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-[1400px] p-4 sm:p-6 lg:p-8">
         {fisios.length === 0 ? (
           <EmptyState
             icon={Stethoscope}

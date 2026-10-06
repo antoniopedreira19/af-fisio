@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { listarPacientes } from "@/modules/patients/server/paciente-queries";
@@ -25,8 +26,12 @@ export default async function NovaConsultaPage() {
 
   return (
     <>
-      <Topbar titulo="Nova consulta" />
-      <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
+      <Topbar
+        antes={<BotaoVoltar href="/app/agenda" rotulo="Voltar para a agenda" />}
+        titulo="Nova consulta"
+        descricao="Preencha os dados abaixo. O preço vem do serviço mas é editável."
+      />
+      <main className="mx-auto w-full max-w-3xl p-4 sm:p-6 lg:p-8">
         <FormularioNovaConsulta
           pacientes={pacientes.map((p) => ({ id: p.id, nome: p.nome_completo, telefone: p.telefone }))}
           servicos={servicos.map((s) => ({

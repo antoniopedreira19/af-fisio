@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarPacientePorId } from "@/modules/patients/server/paciente-queries";
@@ -25,8 +26,11 @@ export default async function EditarPacientePage({
 
   return (
     <>
-      <Topbar titulo={`Editar ${paciente.nome_completo}`} />
-      <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
+      <Topbar
+        antes={<BotaoVoltar href={`/app/pacientes/${paciente.id}`} rotulo="Voltar para o paciente" />}
+        titulo={`Editar ${paciente.nome_completo}`}
+      />
+      <main className="mx-auto w-full max-w-3xl p-4 sm:p-6 lg:p-8">
         <FormularioPaciente modo="editar" paciente={paciente} />
       </main>
     </>

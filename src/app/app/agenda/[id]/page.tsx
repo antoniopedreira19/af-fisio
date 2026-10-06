@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { carregarSessaoAtual } from "@/modules/identity/server/carregar-sessao";
 import {
@@ -45,10 +46,11 @@ export default async function ConsultaDetalhePage({
   return (
     <>
       <Topbar
+        antes={<BotaoVoltar href="/app/agenda" rotulo="Voltar para a agenda" />}
         titulo={`Consulta de ${consulta.paciente?.nome_completo ?? "—"}`}
         descricao={formatarDataHora(consulta.inicio_em)}
       />
-      <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
         <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
           <Card>
             <CardHeader className="flex flex-row items-start justify-between">

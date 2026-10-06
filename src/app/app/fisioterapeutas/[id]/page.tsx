@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarFisioterapeutaPorId } from "@/modules/therapists/server/fisioterapeuta-queries";
@@ -36,6 +37,7 @@ export default async function FisioDetalhePage({
   return (
     <>
       <Topbar
+        antes={<BotaoVoltar href="/app/fisioterapeutas" rotulo="Voltar para fisioterapeutas" />}
         titulo={fisio.nome_completo}
         descricao={fisio.ativo ? "Fisioterapeuta ativo" : "Fisioterapeuta arquivado"}
         acoes={
@@ -51,7 +53,7 @@ export default async function FisioDetalhePage({
           ) : null
         }
       />
-      <main className="mx-auto w-full max-w-2xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-base">Detalhes</CardTitle>
