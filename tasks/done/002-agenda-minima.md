@@ -2,7 +2,7 @@
 
 ## Status
 
-Done — aguarda validação funcional pelo responsável de produto no navegador.
+**Done** — validação funcional feita pelo responsável em `2026-10-06`, após polimento visual e correções (fonte Geist carregando, botão de voltar nas sub-páginas, largura de conteúdo ampliada, admin_tecnico com acesso total à matriz).
 
 ## Objetivo
 
@@ -74,9 +74,20 @@ Entregar a primeira fatia operacional: pacientes, serviços, fisioterapeutas e c
 - **TASK 008 (fiscal)**: nota fiscal + relatório de reembolso.
 - **TASK 009 (hardening pré-produção)**: ver `tasks/backlog/009-hardening-pre-producao.md` — contém E2E + advisors + logger estruturado + rate limit + CSP + rotação de token + leaked password protection.
 
+## Polimento visual pós-build (TASK 002.5)
+
+Entregue em sequência à aprovação da TASK 002 base, no mesmo dia:
+
+- Font Geist carregando corretamente (variáveis moviam-se no `<body>` mas `font-family` era aplicado em `<html>` — mudança para `<html>` com fallback explícito para Inter/system-sans).
+- Primitivos `<EmptyState>` e `<AlertCallout>` compartilhados.
+- Listas (pacientes, serviços, fisios) convertidas de tabela para linhas-cartão com avatar/ícone colorido + chevron no hover.
+- Agenda com bloco de hora em font-mono, borda esquerda colorida por status, hover com lift sutil.
+- Dashboard `/app` com 4 atalhos de módulo + 3 cards de contexto.
+- Sidebar com barra lateral esmeralda no item ativo, ícone colorido, avatar circular no rodapé.
+- Decisão de produto reversa: `admin_tecnico` ganhou acesso total (contra least-privilege original) para operar sem usuário secundário.
+- `<BotaoVoltar>` adicionado em 11 sub-páginas (novo/[id]/editar de cada módulo + nova consulta e detalhe de consulta).
+- Larguras ampliadas: listas/dashboards/detalhes agora em `max-w-[1400px]`; formulários mantidos estreitos (`max-w-3xl`/`max-w-2xl`).
+
 ## Próxima ação
 
-1. Responsável valida fluxo no navegador: login → agenda → cadastrar paciente → cadastrar serviço → cadastrar fisio → criar consulta → confirmar → concluir.
-2. Testar conflito: tentar criar duas consultas sobrepostas para mesmo fisio.
-3. Testar remarcar e cancelar.
-4. Decidir se TASK 003 (escala) começa em seguida.
+Iniciar brainstorming da **TASK 003 — Escala + presença** (introduz turnos, confirmação de presença dos fisios, filtro de "candidatos disponíveis" ao atribuir consulta sem fisio — completa CF-02 e prepara CF-05).
