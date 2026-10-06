@@ -378,6 +378,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      criar_consulta_com_paciente_novo: {
+        Args: { p_dados_consulta: Json; p_dados_paciente: Json }
+        Returns: {
+          atualizado_em: string
+          atualizado_por: string | null
+          cancelada_em: string | null
+          concluida_em: string | null
+          criado_em: string
+          criado_por: string | null
+          fim_em: string
+          fisioterapeuta_id: string | null
+          id: string
+          inicio_em: string
+          observacoes: string | null
+          paciente_id: string
+          preco_cobrado: number
+          servico_id: string
+          status: Database["public"]["Enums"]["status_consulta"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "consultas"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       fisioterapeuta_do_usuario_atual: { Args: never; Returns: string }
       tem_papel: {
         Args: { verificar_papel: Database["public"]["Enums"]["papel_usuario"] }
