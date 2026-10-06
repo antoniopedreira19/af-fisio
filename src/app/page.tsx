@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { carregarSessaoAtual } from "@/modules/identity/server/carregar-sessao";
 
 const foundations = [
@@ -11,35 +14,36 @@ const foundations = [
 
 export default async function Home() {
   const sessao = await carregarSessaoAtual();
-  if (sessao) {
-    redirect("/app");
-  }
+  if (sessao) redirect("/app");
 
   return (
-    <main>
-      <p className="eyebrow">Fundação do projeto</p>
-      <h1>Operação clínica simples, segura e rastreável.</h1>
-      <p className="summary">
-        O AF Fisio está sendo construído por fluxos completos: escala, agenda,
-        atendimento, recebimento e repasse. Esta tela confirma que o scaffold
-        técnico está funcional; a primeira feature será o acesso seguro ao
-        sistema.
+    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+      <p className="text-sm font-bold uppercase tracking-widest text-primary">
+        Fundação do projeto
       </p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">
+        Operação clínica simples, segura e rastreável.
+      </h1>
+      <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+        O AF Fisio está sendo construído por fluxos completos: escala, agenda,
+        atendimento, recebimento e repasse.
+      </p>
+      <Button asChild className="mt-6">
+        <Link href="/login">Entrar no sistema</Link>
+      </Button>
 
-      <section className="status" aria-label="Pilares da fundação">
+      <section className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {foundations.map(([title, description]) => (
-          <article key={title}>
-            <h2>{title}</h2>
-            <p>{description}</p>
-          </article>
+          <Card key={title}>
+            <CardContent className="pt-6">
+              <CardTitle className="text-base">{title}</CardTitle>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {description}
+              </p>
+            </CardContent>
+          </Card>
         ))}
       </section>
-
-      <p className="summary" style={{ marginTop: "2rem" }}>
-        <a href="/login" className="eyebrow">
-          Entrar no sistema →
-        </a>
-      </p>
     </main>
   );
 }

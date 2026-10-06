@@ -10,23 +10,20 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const sessao = await carregarSessaoAtual();
-
-  if (!sessao) {
-    redirect("/login");
-  }
+  if (!sessao) redirect("/login");
 
   return (
-    <div className="app-shell">
-      <header className="app-topbar">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className="flex items-center justify-between gap-3 border-b border-border bg-card px-6 py-3.5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="grid size-7 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
             AF
           </span>
-          <span className="brand-name">AF Fisio</span>
+          <span className="text-sm font-semibold tracking-tight">AF Fisio</span>
         </div>
-        <div className="user-area">
+        <div className="flex items-center gap-3 text-sm">
           {sessao.email ? (
-            <span className="user-email">{sessao.email}</span>
+            <span className="text-foreground">{sessao.email}</span>
           ) : null}
           <BotaoSair />
         </div>

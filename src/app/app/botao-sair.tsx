@@ -2,6 +2,8 @@
 
 import { useTransition } from "react";
 
+import { Button } from "@/components/ui/button";
+
 import { sair } from "./actions";
 
 export function BotaoSair() {
@@ -15,14 +17,15 @@ export function BotaoSair() {
         });
       }}
     >
-      <button
+      <Button
         type="submit"
-        className="button-ghost"
+        variant="outline"
+        size="sm"
         disabled={pending}
         aria-busy={pending}
       >
         {pending ? "Saindo..." : "Sair"}
-      </button>
+      </Button>
     </form>
   );
 }
