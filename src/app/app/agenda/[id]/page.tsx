@@ -1,0 +1,122 @@
+import { notFound, redirect } from "next/navigation";
+
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Topbar } from "@/components/shell/topbar";
+import {
+  autorizar,
+  carregarSessaoAtual,
+} from "@/modules/identity/server/carregar-sessao";
+import {
+  buscarConsultaPorId,
+  listarHistoricoConsulta,
+} from "@/modules/scheduling/server/consulta-queries";
+import { listarFisioterapeutas } from "@/modules/therapists/server/fisioterapeuta-queries";
+import { formatarDataHora } from "@/lib/data-br";
+import { formatarMoeda } from "@/lib/money";
+
+import { AcoesConsulta } from "./acoes-consulta";
+import { HistoricoConsulta } from "./historico-consulta";
+
+export default async function ConsultaDetalhePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const sessao = await carregarSessaoAtual();
+  if (!sessao) redirect("/login");
+
+  const { id } = await params;
+  const consulta = await buscarConsultaPorId(id);
+  if (!consulta) notFound();
+
+  const [historico, fisios] = await Promise.all([
+    listarHistoricoConsulta(id),
+    listarFisioterapeutas(),
+  ]);
+
+  const podeGerenciar = sessao.capacidades.has("consultas.gerenciar");
+  const podeMudarStatusProprio =
+    sessao.capacidades.has("consultas.atualizar.status.proprias");
+
+  return (
+    <>
+      <Topbar
+        titulo={`Consulta de ${consulta.paciente?.nome_completo ?? "—"}`}
+        descricao={formatarDataHora(consulta.inicio_em)}
+      />
+      <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
+        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <Card>
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardDescription>Status atual</CardDescription>
+                <CardTitle className="mt-1 text-2xl capitalize">
+                  {consulta.status}
+                </CardTitle>
+              </div>
+              <Badge variant="secondary" className="capitalize">
+                {consulta.status}
+              </Badge>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <Linha
+                rotulo="Paciente"
+                valor={consulta.paciente?.nome_completo ?? "—"}
+              />
+              <Linha
+                rotulo="Telefone"
+                valor={consulta.paciente?.telefone ?? "—"}
+              />
+              <Linha rotulo="Serviço" valor={consulta.servico?.nome ?? "—"} />
+              <Linha
+                rotulo="Duração"
+                valor={`${consulta.servico?.duracao_minutos ?? "—"} min`}
+              />
+              <Linha
+                rotulo="Fisioterapeuta"
+                valor={consulta.fisioterapeuta?.nome_completo ?? "Não atribuído"}
+              />
+              <Linha rotulo="Início" valor={formatarDataHora(consulta.inicio_em)} />
+              <Linha rotulo="Fim" valor={formatarDataHora(consulta.fim_em)} />
+              <Linha
+                rotulo="Preço cobrado"
+                valor={formatarMoeda(consulta.preco_cobrado)}
+              />
+              {consulta.observacoes ? (
+                <div className="pt-3">
+                  <p className="text-muted-foreground">Observações</p>
+                  <p className="whitespace-pre-wrap">{consulta.observacoes}</p>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+
+          <AcoesConsulta
+            consulta={consulta}
+            fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
+            podeGerenciar={podeGerenciar}
+            podeMudarStatusProprio={podeMudarStatusProprio}
+          />
+        </div>
+
+        <HistoricoConsulta eventos={historico} />
+      </main>
+    </>
+  );
+}
+
+function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <span className="text-muted-foreground">{rotulo}</span>
+      <span className="text-right">{valor}</span>
+    </div>
+  );
+}
