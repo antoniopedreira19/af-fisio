@@ -39,8 +39,6 @@ describe("mapa de capacidades", () => {
     });
 
     it("respeita deny-by-default para capacidade nao listada", () => {
-      // Se um dia adicionarmos novas capacidades sem rota em PAPEIS_POR_CAPACIDADE
-      // o mapa continua retornando apenas as declaradas.
       const todas = capacidadesDePapeis(PAPEIS);
       expect(todas.size).toBe(CAPACIDADES.length);
     });
@@ -49,6 +47,46 @@ describe("mapa de capacidades", () => {
   describe("usuario sem papel", () => {
     it("retorna conjunto vazio", () => {
       expect(capacidadesDePapeis([]).size).toBe(0);
+    });
+  });
+
+  describe("capacidades da agenda (TASK 002)", () => {
+    it.each([
+      ["pacientes.gerenciar", "recepcao", true],
+      ["pacientes.gerenciar", "fisioterapeuta", false],
+      ["pacientes.gerenciar", "gestor", false],
+      ["pacientes.gerenciar", "admin_tecnico", true],
+      ["pacientes.ler", "recepcao", true],
+      ["pacientes.ler", "fisioterapeuta", true],
+      ["pacientes.ler", "gestor", true],
+      ["pacientes.ler", "admin_tecnico", false],
+      ["servicos.gerenciar", "recepcao", true],
+      ["servicos.ler", "admin_tecnico", true],
+      ["fisioterapeutas.gerenciar", "gestor", false],
+      ["fisioterapeutas.ler", "admin_tecnico", true],
+      ["consultas.gerenciar", "recepcao", true],
+      ["consultas.gerenciar", "fisioterapeuta", false],
+      ["consultas.gerenciar", "gestor", false],
+      ["consultas.ler.todas", "recepcao", true],
+      ["consultas.ler.todas", "gestor", true],
+      ["consultas.ler.todas", "fisioterapeuta", false],
+      ["consultas.ler.proprias", "fisioterapeuta", true],
+      ["consultas.ler.proprias", "recepcao", false],
+      ["consultas.atualizar.status.proprias", "fisioterapeuta", true],
+      ["consultas.atualizar.status.proprias", "recepcao", false],
+    ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
+      expect(temCapacidade([papel], capacidade)).toBe(esperado);
+    });
+
+    it("gestor so pode LER consultas, nunca gerenciar", () => {
+      expect(temCapacidade(["gestor"], "consultas.ler.todas")).toBe(true);
+      expect(temCapacidade(["gestor"], "consultas.gerenciar")).toBe(false);
+    });
+
+    it("admin_tecnico nao tem consultas.* nem pacientes.ler por default", () => {
+      expect(temCapacidade(["admin_tecnico"], "consultas.gerenciar")).toBe(false);
+      expect(temCapacidade(["admin_tecnico"], "consultas.ler.todas")).toBe(false);
+      expect(temCapacidade(["admin_tecnico"], "pacientes.ler")).toBe(false);
     });
   });
 });
