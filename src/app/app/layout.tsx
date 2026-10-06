@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
+import { MobileNav } from "@/components/shell/mobile-nav";
+import { Sidebar } from "@/components/shell/sidebar";
 import { carregarSessaoAtual } from "@/modules/identity/server/carregar-sessao";
-
-import { BotaoSair } from "./botao-sair";
 
 export default async function AppLayout({
   children,
@@ -12,23 +12,23 @@ export default async function AppLayout({
   const sessao = await carregarSessaoAtual();
   if (!sessao) redirect("/login");
 
+  const sessaoShell = {
+    usuarioId: sessao.usuarioId,
+    email: sessao.email,
+    papeis: sessao.papeis,
+    capacidades: sessao.capacidades as ReadonlySet<string>,
+  };
+
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="flex items-center justify-between gap-3 border-b border-border bg-card px-6 py-3.5 shadow-sm">
-        <div className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
-            AF
-          </span>
+      <Sidebar sessao={sessaoShell} />
+      <div className="lg:pl-[240px]">
+        <div className="flex items-center gap-2 border-b border-border bg-card/80 px-4 py-2 lg:hidden">
+          <MobileNav sessao={sessaoShell} />
           <span className="text-sm font-semibold tracking-tight">AF Fisio</span>
         </div>
-        <div className="flex items-center gap-3 text-sm">
-          {sessao.email ? (
-            <span className="text-foreground">{sessao.email}</span>
-          ) : null}
-          <BotaoSair />
-        </div>
-      </header>
-      {children}
+        {children}
+      </div>
     </div>
   );
 }
