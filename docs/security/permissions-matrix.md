@@ -35,15 +35,17 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
 | `pacientes.gerenciar` | ✅ | — | — | ✅ |
-| `pacientes.ler` | ✅ | ✅ | ✅ | — |
+| `pacientes.ler` | ✅ | ✅ | ✅ | ✅ |
 | `servicos.gerenciar` | ✅ | — | — | ✅ |
 | `servicos.ler` | ✅ | ✅ | ✅ | ✅ |
 | `fisioterapeutas.gerenciar` | ✅ | — | — | ✅ |
 | `fisioterapeutas.ler` | ✅ | ✅ | ✅ | ✅ |
-| `consultas.gerenciar` | ✅ | — | — | — |
-| `consultas.ler.todas` | ✅ | — | ✅ | — |
+| `consultas.gerenciar` | ✅ | — | — | ✅ |
+| `consultas.ler.todas` | ✅ | — | ✅ | ✅ |
 | `consultas.ler.proprias` | — | ✅ | — | — |
 | `consultas.atualizar.status.proprias` | — | ✅ | — | — |
+
+**Nota de design**: a decisão original (TASK 002 inicial) restringia `admin_tecnico` a dados não-operacionais seguindo least-privilege. Em `2026-10-06` o responsável decidiu dar acesso total ao admin para operar o sistema sem precisar de usuário secundário. Trade-off: perda de minimização de dados; mitigação: `admin_tecnico` continua auditado em toda ação.
 
 ## Matriz
 

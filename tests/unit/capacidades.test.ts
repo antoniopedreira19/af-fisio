@@ -59,7 +59,7 @@ describe("mapa de capacidades", () => {
       ["pacientes.ler", "recepcao", true],
       ["pacientes.ler", "fisioterapeuta", true],
       ["pacientes.ler", "gestor", true],
-      ["pacientes.ler", "admin_tecnico", false],
+      ["pacientes.ler", "admin_tecnico", true],
       ["servicos.gerenciar", "recepcao", true],
       ["servicos.ler", "admin_tecnico", true],
       ["fisioterapeutas.gerenciar", "gestor", false],
@@ -83,10 +83,17 @@ describe("mapa de capacidades", () => {
       expect(temCapacidade(["gestor"], "consultas.gerenciar")).toBe(false);
     });
 
-    it("admin_tecnico nao tem consultas.* nem pacientes.ler por default", () => {
-      expect(temCapacidade(["admin_tecnico"], "consultas.gerenciar")).toBe(false);
-      expect(temCapacidade(["admin_tecnico"], "consultas.ler.todas")).toBe(false);
-      expect(temCapacidade(["admin_tecnico"], "pacientes.ler")).toBe(false);
+    it("admin_tecnico tem acesso a tudo (full admin)", () => {
+      expect(temCapacidade(["admin_tecnico"], "consultas.gerenciar")).toBe(true);
+      expect(temCapacidade(["admin_tecnico"], "consultas.ler.todas")).toBe(true);
+      expect(temCapacidade(["admin_tecnico"], "pacientes.ler")).toBe(true);
+      expect(temCapacidade(["admin_tecnico"], "pacientes.gerenciar")).toBe(true);
+      expect(temCapacidade(["admin_tecnico"], "usuarios.gerenciar")).toBe(true);
+    });
+
+    it("consultas.*.proprias/proprio continuam exclusivas do fisioterapeuta", () => {
+      expect(temCapacidade(["admin_tecnico"], "consultas.ler.proprias")).toBe(false);
+      expect(temCapacidade(["admin_tecnico"], "consultas.atualizar.status.proprias")).toBe(false);
     });
   });
 });
