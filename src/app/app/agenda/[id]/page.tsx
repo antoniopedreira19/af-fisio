@@ -9,10 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Topbar } from "@/components/shell/topbar";
-import {
-  autorizar,
-  carregarSessaoAtual,
-} from "@/modules/identity/server/carregar-sessao";
+import { carregarSessaoAtual } from "@/modules/identity/server/carregar-sessao";
 import {
   buscarConsultaPorId,
   listarHistoricoConsulta,
