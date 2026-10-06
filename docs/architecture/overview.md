@@ -34,17 +34,17 @@ PostgreSQL
 
 ## Módulos iniciais
 
-- identity: usuários, papéis e permissões;
-- patients: pacientes e responsáveis;
-- therapists: profissionais, habilitações e contratos;
-- scheduling: disponibilidade, turnos, escala e conflitos;
-- appointments: ciclo da consulta;
-- packages: contratação, saldo e consumo de sessões;
-- billing: cobranças, pagamentos e alocações;
-- clinical: prontuário e evoluções;
-- payouts: cálculo, ajustes e fechamento mensal;
-- fiscal: controle de notas e relatório de reembolso;
-- audit: trilha de ações críticas.
+- identity: usuários, papéis e permissões — **implementado (TASK 001)**.
+- patients: pacientes e responsáveis — **implementado (TASK 002)**.
+- therapists: profissionais, habilitações e contratos — **implementado (TASK 002, sem contratos)**.
+- services: tipos de atendimento oferecidos — **implementado (TASK 002)**.
+- scheduling: consultas, status, conflito, remarcar, atribuir — **implementado (TASK 002, parte avulsa)**.
+- packages: contratação, saldo e consumo de sessões — pendente (TASK 004).
+- billing: cobranças, pagamentos e alocações — pendente (TASK 005).
+- clinical: prontuário e evoluções — pendente (TASK 006).
+- payouts: cálculo, ajustes e fechamento mensal — pendente (TASK 007).
+- fiscal: controle de notas e relatório de reembolso — pendente (TASK 008).
+- audit: trilha de ações críticas — **implementado parcialmente** (`eventos_auditoria_acesso` + `historico_mudancas_consulta`).
 
 ## Integração front-end/back-end
 

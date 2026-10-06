@@ -19,6 +19,18 @@ Elevar o nível de observabilidade, segurança e resiliência do AF Fisio ao pad
 - **Habilitar Leaked Password Protection** no Supabase Auth (advisor que já aparece desde a TASK 001).
 - **Rotacionar `SUPABASE_ACCESS_TOKEN`** e mover para variável de ambiente em `.env.local` com referência `${SUPABASE_ACCESS_TOKEN}` em `.mcp.json`.
 - **Mitigar advisor pré-existente** `public.rls_auto_enable()` SECURITY DEFINER executável por anon/authenticated (fazer REVOKE EXECUTE ou converter para SECURITY INVOKER).
+- **Mitigar advisors introduzidos pela migration `fundacao_agenda`**:
+  - `function_search_path_mutable` em `atualizar_atualizado_em` e `aplicar_timestamps_status_consulta` (adicionar `SET search_path = public`).
+  - `extension_in_public` para `btree_gist` (mover para schema `extensions`).
+  - `multiple_permissive_policies` em `consultas` para SELECT (`select_amplo` + `select_proprias`) e UPDATE (`update_recepcao` + `update_status_proprio_fisio`) — consolidar policies num único match por action.
+  - 11 FKs sem índice coberto (criado_por, atualizado_por, servico_id em várias tabelas) — adicionar índices.
+- **Suíte E2E Playwright** (adiada da TASK 002):
+  - Setup Playwright + helper de login.
+  - Smoke: login + chegada em /app.
+  - CF-01: recepção cria paciente/serviço/fisio/consulta → confirma → conclui.
+  - CF-04: cancelar, falta, remarcar — verifica histórico e que nenhum consome pacote.
+  - Conflito: duas consultas sobrepostas para mesmo fisio bloqueadas com mensagem.
+  - Isolamento fisio: fisio logado vê só suas, 403 em cross-fisio.
 
 ### Da TASK 006 (prontuário — ainda a planejar)
 

@@ -28,6 +28,23 @@ Um usuário pode acumular papéis. As capacidades resultantes são a **união** 
 
 Toda capacidade exige autenticação válida com sessão verificada no servidor. Ações marcadas `A` requerem auditoria explícita.
 
+## Capacidades técnicas implementadas (TASK 002)
+
+As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identity/domain/capacidades.ts`) e às policies RLS do banco:
+
+| Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
+| --- | --- | --- | --- | --- |
+| `pacientes.gerenciar` | ✅ | — | — | ✅ |
+| `pacientes.ler` | ✅ | ✅ | ✅ | — |
+| `servicos.gerenciar` | ✅ | — | — | ✅ |
+| `servicos.ler` | ✅ | ✅ | ✅ | ✅ |
+| `fisioterapeutas.gerenciar` | ✅ | — | — | ✅ |
+| `fisioterapeutas.ler` | ✅ | ✅ | ✅ | ✅ |
+| `consultas.gerenciar` | ✅ | — | — | — |
+| `consultas.ler.todas` | ✅ | — | ✅ | — |
+| `consultas.ler.proprias` | — | ✅ | — | — |
+| `consultas.atualizar.status.proprias` | — | ✅ | — | — |
+
 ## Matriz
 
 ### Identidade e configuração

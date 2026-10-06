@@ -7,7 +7,7 @@
 - Uma consulta pode ser agendada sem fisioterapeuta e atribuída posteriormente pela secretária.
 - Uma consulta pode nascer vinculada a um fisioterapeuta específico.
 - O mesmo fisioterapeuta não pode atender duas consultas simultâneas.
-- Status operacionais iniciais: agendada, confirmada, em atendimento, concluída, cancelada, falta e remarcada.
+- Status operacionais: agendada, confirmada, concluída, cancelada, falta. Remarcar é mudança de data registrada no histórico, não um status.
 - Cancelamento e falta não geram cobrança automática.
 
 ## Escala e turnos

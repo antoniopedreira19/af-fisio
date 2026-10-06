@@ -14,17 +14,17 @@ Capacidades administrativas, clínicas, financeiras e técnicas atribuídas ao u
 
 ## Pessoas e serviços
 
-### Patient
+### Patient (`pacientes`) — implementado (TASK 002)
 
-Dados cadastrais, contato, documentos e situação do paciente.
+Dados cadastrais, contato, documentos e situação do paciente. Campos obrigatórios: `nome_completo`, `telefone`. Opcionais: `email`, `cpf` (UNIQUE quando presente), `data_nascimento`, responsável, endereço completo, observações. Campo `ativo` para arquivamento (nunca deleção). `atualizado_em` para concorrência otimista.
 
-### Therapist
+### Therapist (`fisioterapeutas`) — implementado (TASK 002)
 
-Dados profissionais, registro, serviços habilitados e vínculo com usuário.
+Dados profissionais, registro, e-mail, telefone. Vínculo opcional com usuário do sistema via `user_id` (UNIQUE quando presente). Serviços habilitados — não implementado no MVP (qualquer fisio pode qualquer serviço). Contratos de remuneração virão em TASK 007.
 
-### Service
+### Service (`servicos`) — implementado (TASK 002)
 
-Tipo de atendimento, duração padrão, preço avulso e situação.
+Tipo de atendimento, duração padrão (`duracao_minutos` 1–480), preço (`NUMERIC(10,2)`), situação (`ativo`). Nome UNIQUE.
 
 ### CompensationContract
 
@@ -44,13 +44,13 @@ Alocação de um fisioterapeuta em data e intervalo, com presença e valor aplic
 
 Disponibilidade do profissional fora ou dentro de escala remunerada.
 
-### Appointment
+### Appointment (`consultas`) — implementado (TASK 002)
 
-Consulta com paciente, serviço, início, fim, profissional responsável, origem e status.
+Consulta com `paciente_id`, `servico_id`, `fisioterapeuta_id` (nullable — pode nascer sem fisio), `inicio_em`, `fim_em` (`timestamptz`), `status` (enum `status_consulta`: agendada, confirmada, concluida, cancelada, falta), `observacoes`, `preco_cobrado` (snapshot do preço do serviço no momento do agendamento), `concluida_em`/`cancelada_em` (preenchidos por trigger). Invariantes garantidas pelo banco: `fim_em > inicio_em`, concluída exige fisio, EXCLUDE constraint impede sobreposição do mesmo fisio em status não terminal.
 
-### AppointmentStatusHistory
+### AppointmentStatusHistory (`historico_mudancas_consulta`) — implementado (TASK 002)
 
-Histórico imutável das transições relevantes da consulta.
+Trilha append-only de mudanças em consultas. Enum `tipo_mudanca`: criacao, status, remarcacao, atribuicao_fisio. Escrita exclusivamente via trigger `SECURITY DEFINER`. `REVOKE UPDATE, DELETE` para todos roles aplicacionais.
 
 ## Pacotes
 
