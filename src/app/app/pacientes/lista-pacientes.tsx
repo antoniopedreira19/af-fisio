@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronRight, Phone, Plus, Search, User } from "lucide-react";
 
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import type { Paciente } from "@/modules/patients/domain/paciente-types";
 
 function formatarCpf(cpf: string | null): string | null {
   if (!cpf || cpf.length !== 11) return cpf;
   return `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-${cpf.slice(9)}`;
+}
+
+function iniciais(nome: string): string {
+  const parts = nome.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 export function ListaPacientes({
@@ -60,60 +60,67 @@ export function ListaPacientes({
       </div>
 
       {pacientes.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">
-          {termo
-            ? `Nenhum paciente encontrado para "${termo}".`
-            : "Nenhum paciente cadastrado ainda."}
-          {podeGerenciar && !termo ? (
-            <p className="mt-2 text-sm">
-              Clique em "Novo paciente" para começar.
-            </p>
-          ) : null}
-        </div>
+        <EmptyState
+          icon={User}
+          titulo={
+            termo
+              ? `Nenhum paciente encontrado para "${termo}".`
+              : "Nenhum paciente cadastrado ainda."
+          }
+          descricao={
+            termo
+              ? "Tente outro nome, CPF ou telefone."
+              : "Comece agora: cadastre o primeiro paciente para montar sua agenda."
+          }
+          acao={
+            podeGerenciar && !termo ? (
+              <Button asChild>
+                <Link href="/app/pacientes/novo">
+                  <Plus className="size-4" /> Novo paciente
+                </Link>
+              </Button>
+            ) : null
+          }
+        />
       ) : (
-        <div className="rounded-lg border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Telefone</TableHead>
-                <TableHead>CPF</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pacientes.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-medium">
-                    <Link
-                      className="hover:underline"
-                      href={`/app/pacientes/${p.id}`}
-                    >
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          {pacientes.map((p) => (
+            <li key={p.id}>
+              <Link
+                href={`/app/pacientes/${p.id}`}
+                className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-accent/50"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                  {iniciais(p.nome_completo)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-medium">
                       {p.nome_completo}
-                    </Link>
+                    </span>
                     {!p.ativo ? (
-                      <Badge variant="secondary" className="ml-2">
+                      <Badge variant="secondary" className="text-[10px]">
                         arquivado
                       </Badge>
                     ) : null}
-                  </TableCell>
-                  <TableCell>{p.telefone}</TableCell>
-                  <TableCell className="tabular-nums">
-                    {formatarCpf(p.cpf) ?? "—"}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Link
-                      className="text-sm text-primary hover:underline"
-                      href={`/app/pacientes/${p.id}`}
-                    >
-                      Ver detalhes →
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Phone className="size-3" />
+                      {p.telefone}
+                    </span>
+                    {p.cpf ? (
+                      <span className="tabular-nums">
+                        CPF {formatarCpf(p.cpf)}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

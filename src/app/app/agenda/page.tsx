@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, Plus } from "lucide-react";
+import { AlertTriangle, CalendarDays, ChevronRight, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AlertCallout } from "@/components/ui/alert-callout";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { listarConsultasDoDia } from "@/modules/scheduling/server/consulta-queries";
 import { formatarHora, formatarDataCurta } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 import { NavegacaoDia } from "./navegacao-dia";
 
@@ -21,12 +24,35 @@ function dataHojeBR(): string {
   return local.toISOString().slice(0, 10);
 }
 
-const CORES_STATUS: Record<string, string> = {
-  agendada: "bg-slate-100 text-slate-700",
-  confirmada: "bg-blue-100 text-blue-800",
-  concluida: "bg-emerald-100 text-emerald-800",
-  cancelada: "bg-rose-100 text-rose-800",
-  falta: "bg-amber-100 text-amber-800",
+const CORES_STATUS: Record<
+  string,
+  { badge: string; borda: string; rotulo: string }
+> = {
+  agendada: {
+    badge: "bg-slate-100 text-slate-700 border-slate-200",
+    borda: "border-l-slate-300",
+    rotulo: "Agendada",
+  },
+  confirmada: {
+    badge: "bg-sky-100 text-sky-800 border-sky-200",
+    borda: "border-l-sky-400",
+    rotulo: "Confirmada",
+  },
+  concluida: {
+    badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    borda: "border-l-emerald-400",
+    rotulo: "Concluída",
+  },
+  cancelada: {
+    badge: "bg-rose-100 text-rose-800 border-rose-200",
+    borda: "border-l-rose-300",
+    rotulo: "Cancelada",
+  },
+  falta: {
+    badge: "bg-amber-100 text-amber-800 border-amber-200",
+    borda: "border-l-amber-400",
+    rotulo: "Falta",
+  },
 };
 
 export default async function AgendaPage({
@@ -43,15 +69,15 @@ export default async function AgendaPage({
     redirect("/app/sem-permissao");
   }
 
-  const params = await searchParams;
-  const data = params.data?.trim() || dataHojeBR();
-
   const sessao = auth.ok
     ? auth.sessao
     : authProprias!.ok
       ? authProprias!.sessao
       : null;
   if (!sessao) redirect("/app/sem-permissao");
+
+  const params = await searchParams;
+  const data = params.data?.trim() || dataHojeBR();
 
   const todas = await listarConsultasDoDia(data);
   const semFisio = todas.filter((c) => !c.fisioterapeuta_id).length;
@@ -72,62 +98,92 @@ export default async function AgendaPage({
           ) : null
         }
       />
-      <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6 lg:p-8">
         <NavegacaoDia dataAtual={data} />
 
         {semFisio > 0 ? (
-          <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-            <div>
-              <strong>Precisam de atenção:</strong> {semFisio} consulta(s) de hoje
-              sem fisioterapeuta atribuído.
-            </div>
-          </div>
+          <AlertCallout
+            icon={AlertTriangle}
+            variante="aviso"
+            titulo="Precisam de atenção"
+            descricao={`${semFisio} consulta${semFisio > 1 ? "s" : ""} de hoje ${semFisio > 1 ? "estão" : "está"} sem fisioterapeuta atribuído.`}
+          />
         ) : null}
 
         {todas.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">
-            Nenhuma consulta marcada para este dia.
-            {podeGerenciar ? (
-              <p className="mt-2 text-sm">
-                Clique em "Nova consulta" para começar.
-              </p>
-            ) : null}
-          </div>
+          <EmptyState
+            icon={CalendarDays}
+            titulo="Nenhuma consulta marcada para este dia."
+            descricao={
+              podeGerenciar
+                ? "Clique em 'Nova consulta' para começar a montar a agenda."
+                : "Nenhuma consulta prevista para você neste dia."
+            }
+            acao={
+              podeGerenciar ? (
+                <Button asChild>
+                  <Link href="/app/agenda/nova">
+                    <Plus className="size-4" /> Nova consulta
+                  </Link>
+                </Button>
+              ) : null
+            }
+          />
         ) : (
-          <div className="rounded-lg border border-border bg-card">
-            <ul className="divide-y">
-              {todas.map((c) => (
+          <ul className="space-y-2">
+            {todas.map((c) => {
+              const estilo = CORES_STATUS[c.status];
+              return (
                 <li key={c.id}>
                   <Link
                     href={`/app/agenda/${c.id}`}
-                    className="flex items-center gap-4 px-4 py-3 hover:bg-accent/40"
+                    className={cn(
+                      "group flex items-stretch gap-4 overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:-translate-y-[1px] hover:border-primary/40 hover:shadow-md",
+                    )}
                   >
-                    <div className="w-16 shrink-0 text-sm font-semibold tabular-nums">
-                      {formatarHora(c.inicio_em)}
+                    <div
+                      className={cn(
+                        "flex w-24 shrink-0 flex-col items-center justify-center border-l-4 bg-muted/40 py-3",
+                        estilo.borda,
+                      )}
+                    >
+                      <span className="font-mono text-xl font-semibold tabular-nums tracking-tight">
+                        {formatarHora(c.inicio_em)}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        {c.servico?.duracao_minutos ?? "—"} min
+                      </span>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-medium">
-                        {c.paciente?.nome_completo ?? "—"}
+                    <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-medium">
+                          {c.paciente?.nome_completo ?? "—"}
+                        </div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">
+                          {c.servico?.nome ?? "—"} ·{" "}
+                          {c.fisioterapeuta?.nome_completo ?? (
+                            <span className="font-medium text-amber-700">
+                              sem fisio
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        {c.servico?.nome ?? "—"} ·{" "}
-                        {c.fisioterapeuta?.nome_completo ?? (
-                          <span className="text-amber-700">sem fisio</span>
-                        )}
-                      </div>
+                      <span className="hidden text-sm font-medium tabular-nums text-muted-foreground sm:inline">
+                        {formatarMoeda(c.preco_cobrado)}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={cn("border px-2 text-[11px] font-medium", estilo.badge)}
+                      >
+                        {estilo.rotulo}
+                      </Badge>
+                      <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
                     </div>
-                    <div className="hidden text-sm tabular-nums text-muted-foreground sm:block">
-                      {formatarMoeda(c.preco_cobrado)}
-                    </div>
-                    <Badge className={CORES_STATUS[c.status] ?? ""} variant="secondary">
-                      {c.status}
-                    </Badge>
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </div>
+              );
+            })}
+          </ul>
         )}
       </main>
     </>
