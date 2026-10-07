@@ -25,6 +25,7 @@ export const consultaSchemaCriar = z.object({
     .optional()
     .or(z.literal("").transform(() => undefined)),
   preco_cobrado: z.coerce.number().nonnegative().multipleOf(0.01),
+  modalidade_repasse: z.enum(["turno", "percentual"]).optional(),
 });
 
 export const consultaSchemaRemarcar = z.object({
@@ -43,7 +44,16 @@ export const consultaSchemaAtribuirFisio = z.object({
   id: z.string().uuid(),
   atualizado_em: z.string(),
   fisioterapeuta_id: z.string().uuid("Selecione um fisioterapeuta.").nullable(),
+  modalidade_repasse: z.enum(["turno", "percentual"]).optional(),
 });
+
+export const consultaSchemaMudarModalidade = z.object({
+  id: z.string().uuid(),
+  atualizado_em: z.string(),
+  modalidade_repasse: z.enum(["turno", "percentual"]),
+});
+
+export type DadosConsultaMudarModalidade = z.infer<typeof consultaSchemaMudarModalidade>;
 
 export const consultaSchemaMudarStatus = z.object({
   id: z.string().uuid(),

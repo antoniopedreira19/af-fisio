@@ -28,6 +28,17 @@ const fisioterapeutaBaseSchema = z.object({
     .uuid()
     .optional()
     .or(z.literal("").transform(() => undefined)),
+  valor_turno: z.coerce
+    .number()
+    .nonnegative("Valor por turno não pode ser negativo.")
+    .multipleOf(0.01, "No máximo 2 casas decimais.")
+    .default(70),
+  percentual_consulta: z.coerce
+    .number()
+    .min(0, "Mínimo 0.")
+    .max(100, "Máximo 100.")
+    .multipleOf(0.01, "No máximo 2 casas decimais.")
+    .default(0),
 });
 
 export const fisioterapeutaSchemaCriar = fisioterapeutaBaseSchema.extend({

@@ -98,6 +98,30 @@ export function FormularioFisioterapeuta(props: Props) {
         sistema para ver a própria agenda. Caso contrário, deixe em branco.
       </p>
 
+      <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/30 p-4">
+        <Campo
+          label="Valor por turno (R$) *"
+          name="valor_turno"
+          type="number"
+          defaultValue={f?.valor_turno?.toString() ?? "70.00"}
+          erros={erros.valor_turno}
+          required
+        />
+        <Campo
+          label="% por consulta percentual *"
+          name="percentual_consulta"
+          type="number"
+          defaultValue={f?.percentual_consulta?.toString() ?? "0"}
+          erros={erros.percentual_consulta}
+          required
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Valores novos valem para turnos e consultas criados a partir de agora.
+        Turnos e consultas antigos mantêm os valores do momento em que foram
+        criados.
+      </p>
+
       <div className="flex gap-2 pt-2">
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Salvando..." : props.modo === "criar" ? "Cadastrar" : "Salvar"}
