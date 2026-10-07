@@ -75,6 +75,37 @@ export async function criarConsulta(
 
   const supabase = await createSupabaseServerClient();
 
+  let modalidade = dados.modalidade_repasse ?? null;
+  let percentualSnapshot: number | null = null;
+
+  if (dados.fisioterapeuta_id) {
+    if (!modalidade) {
+      const turno = turnoDoHorario(inicio.toISOString());
+      if (turno) {
+        const dataLocal = inicio.toLocaleDateString("en-CA", {
+          timeZone: "America/Sao_Paulo",
+        });
+        const escalados = await fisiosEscaladosNoTurno(dataLocal, turno);
+        modalidade = escalados.includes(dados.fisioterapeuta_id)
+          ? "turno"
+          : "percentual";
+      } else {
+        modalidade = "percentual";
+      }
+    }
+
+    if (modalidade === "percentual") {
+      const { data: fisio } = await supabase
+        .from("fisioterapeutas")
+        .select("percentual_consulta")
+        .eq("id", dados.fisioterapeuta_id)
+        .maybeSingle();
+      percentualSnapshot = fisio?.percentual_consulta ?? 0;
+    }
+  } else {
+    modalidade = null;
+  }
+
   const resultado = await verificarEguardarIdempotencia<ResultadoAcao<Consulta>>(
     dados.idempotency_key,
     auth.sessao.usuarioId,
@@ -89,6 +120,8 @@ export async function criarConsulta(
           fim_em: fim.toISOString(),
           preco_cobrado: dados.preco_cobrado,
           observacoes: dados.observacoes,
+          modalidade_repasse: modalidade,
+          percentual_snapshot: percentualSnapshot,
           criado_por: auth.sessao.usuarioId,
           atualizado_por: auth.sessao.usuarioId,
         })
@@ -100,6 +133,13 @@ export async function criarConsulta(
           return erro<Consulta>(
             "conflito_agenda",
             "Este fisioterapeuta já tem outra consulta nesse horário. Escolha outro horário ou outro profissional.",
+            requestId,
+          );
+        }
+        if (error.message?.includes("modalidade_turno_sem_turno")) {
+          return erro<Consulta>(
+            "estado_invalido",
+            "Para marcar como turno, o fisioterapeuta precisa estar escalado neste turno.",
             requestId,
           );
         }

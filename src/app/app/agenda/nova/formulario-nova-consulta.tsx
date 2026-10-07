@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { CalendarCheck, Percent } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,14 +18,21 @@ import {
 } from "@/components/ui/select";
 import { criarConsulta } from "@/modules/scheduling/server/consulta-actions";
 import { formatarMoeda } from "@/lib/money";
+import { turnoDoHorario, type Turno } from "@/modules/schedule/domain/turno";
 
 type Props = {
   pacientes: Array<{ id: string; nome: string; telefone: string }>;
   servicos: Array<{ id: string; nome: string; duracao: number; preco: number }>;
   fisios: Array<{ id: string; nome: string }>;
+  turnosDaSemana: Array<{ fisio_id: string; data: string; turno: Turno }>;
 };
 
-export function FormularioNovaConsulta({ pacientes, servicos, fisios }: Props) {
+export function FormularioNovaConsulta({
+  pacientes,
+  servicos,
+  fisios,
+  turnosDaSemana,
+}: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [erros, setErros] = useState<Record<string, string[]>>({});
@@ -35,11 +44,28 @@ export function FormularioNovaConsulta({ pacientes, servicos, fisios }: Props) {
   const [pacienteId, setPacienteId] = useState<string>("");
   const [fisioId, setFisioId] = useState<string>("");
   const [preco, setPreco] = useState<string>("");
+  const [inicioEm, setInicioEm] = useState<string>("");
+  const [modalidadeManual, setModalidadeManual] = useState<
+    "turno" | "percentual" | null
+  >(null);
 
   const servicoSelecionado = useMemo(
     () => servicos.find((s) => s.id === servicoId),
     [servicos, servicoId],
   );
+
+  const modalidadeSugerida = useMemo<"turno" | "percentual" | null>(() => {
+    if (!fisioId || !inicioEm) return null;
+    const turno = turnoDoHorario(inicioEm);
+    if (!turno) return "percentual";
+    const dataLocal = inicioEm.slice(0, 10);
+    const escalado = turnosDaSemana.some(
+      (t) => t.fisio_id === fisioId && t.data === dataLocal && t.turno === turno,
+    );
+    return escalado ? "turno" : "percentual";
+  }, [fisioId, inicioEm, turnosDaSemana]);
+
+  const modalidadeEfetiva = modalidadeManual ?? modalidadeSugerida;
 
   function selecionarServico(id: string) {
     setServicoId(id);
@@ -128,7 +154,14 @@ export function FormularioNovaConsulta({ pacientes, servicos, fisios }: Props) {
 
       <div className="space-y-1.5">
         <Label htmlFor="inicio_em">Início *</Label>
-        <Input id="inicio_em" name="inicio_em" type="datetime-local" required />
+        <Input
+          id="inicio_em"
+          name="inicio_em"
+          type="datetime-local"
+          required
+          value={inicioEm}
+          onChange={(e) => setInicioEm(e.target.value)}
+        />
         {erros.inicio_em ? (
           <p className="text-sm text-destructive">{erros.inicio_em[0]}</p>
         ) : null}
@@ -165,6 +198,60 @@ export function FormularioNovaConsulta({ pacientes, servicos, fisios }: Props) {
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
+
+      {fisioId && inicioEm && modalidadeEfetiva ? (
+        <div className="space-y-2 rounded-xl border border-border bg-muted/30 p-3">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            {modalidadeEfetiva === "turno" ? (
+              <>
+                <CalendarCheck className="size-4 text-emerald-700" />
+                Dentro do turno — pagamento por turno
+              </>
+            ) : (
+              <>
+                <Percent className="size-4 text-amber-700" />
+                Fora do turno — pagamento por %
+              </>
+            )}
+            <Badge variant="outline" className="ml-auto text-xs">
+              {modalidadeManual ? "manual" : "sugerido"}
+            </Badge>
+          </div>
+          <input
+            type="hidden"
+            name="modalidade_repasse"
+            value={modalidadeEfetiva}
+          />
+          <div className="flex gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setModalidadeManual("turno")}
+              className="text-primary hover:underline disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
+              disabled={modalidadeEfetiva === "turno"}
+            >
+              Marcar como turno
+            </button>
+            <span className="text-muted-foreground">·</span>
+            <button
+              type="button"
+              onClick={() => setModalidadeManual("percentual")}
+              className="text-primary hover:underline disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
+              disabled={modalidadeEfetiva === "percentual"}
+            >
+              Marcar como %
+            </button>
+            {modalidadeManual ? (
+              <button
+                type="button"
+                onClick={() => setModalidadeManual(null)}
+                className="text-muted-foreground hover:underline"
+              >
+                Usar sugestão
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <div className="flex gap-2 pt-2">
         <Button type="submit" disabled={pending} aria-busy={pending}>

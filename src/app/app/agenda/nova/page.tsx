@@ -6,10 +6,19 @@ import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { listarPacientes } from "@/modules/patients/server/paciente-queries";
 import { listarServicos } from "@/modules/services/server/servico-queries";
 import { listarFisioterapeutas } from "@/modules/therapists/server/fisioterapeuta-queries";
+import { listarTurnosDaSemana } from "@/modules/schedule/server/turno-queries";
 
 import { FormularioNovaConsulta } from "./formulario-nova-consulta";
 
 export const metadata = { title: "Nova consulta — AF Fisio" };
+
+function segundaDaSemanaAtual(): string {
+  const d = new Date();
+  const diaSemana = d.getDay();
+  const offset = diaSemana === 0 ? -6 : 1 - diaSemana;
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
 
 export default async function NovaConsultaPage() {
   const auth = await autorizar("consultas.gerenciar");
@@ -18,10 +27,13 @@ export default async function NovaConsultaPage() {
     redirect("/app/sem-permissao");
   }
 
-  const [pacientes, servicos, fisios] = await Promise.all([
+  const semanaAtual = segundaDaSemanaAtual();
+
+  const [pacientes, servicos, fisios, turnosDaSemana] = await Promise.all([
     listarPacientes({ limite: 500 }),
     listarServicos(),
     listarFisioterapeutas(),
+    listarTurnosDaSemana(semanaAtual),
   ]);
 
   return (
@@ -41,6 +53,11 @@ export default async function NovaConsultaPage() {
             preco: s.preco,
           }))}
           fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
+          turnosDaSemana={turnosDaSemana.map((t) => ({
+            fisio_id: t.fisioterapeuta_id,
+            data: t.data,
+            turno: t.turno,
+          }))}
         />
       </main>
     </>
