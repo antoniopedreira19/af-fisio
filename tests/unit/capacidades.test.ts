@@ -96,4 +96,21 @@ describe("mapa de capacidades", () => {
       expect(temCapacidade(["admin_tecnico"], "consultas.atualizar.status.proprias")).toBe(false);
     });
   });
+
+  describe("capacidades da escala (TASK 003)", () => {
+    it.each([
+      ["turnos.gerenciar", "recepcao", true],
+      ["turnos.gerenciar", "admin_tecnico", true],
+      ["turnos.gerenciar", "fisioterapeuta", false],
+      ["turnos.gerenciar", "gestor", false],
+      ["turnos.ler.todos", "recepcao", true],
+      ["turnos.ler.todos", "gestor", true],
+      ["turnos.ler.todos", "admin_tecnico", true],
+      ["turnos.ler.todos", "fisioterapeuta", false],
+      ["turnos.ler.proprios", "fisioterapeuta", true],
+      ["turnos.ler.proprios", "recepcao", false],
+    ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
+      expect(temCapacidade([papel], capacidade)).toBe(esperado);
+    });
+  });
 });

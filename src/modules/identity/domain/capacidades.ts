@@ -20,6 +20,9 @@ export const CAPACIDADES = [
   "consultas.ler.todas",
   "consultas.ler.proprias",
   "consultas.atualizar.status.proprias",
+  "turnos.gerenciar",
+  "turnos.ler.todos",
+  "turnos.ler.proprios",
 ] as const;
 
 export type Capacidade = (typeof CAPACIDADES)[number];
@@ -41,6 +44,9 @@ const PAPEIS_POR_CAPACIDADE: Record<Capacidade, readonly Papel[]> = {
   "consultas.ler.todas": ["recepcao", "gestor", "admin_tecnico"],
   "consultas.ler.proprias": ["fisioterapeuta"],
   "consultas.atualizar.status.proprias": ["fisioterapeuta"],
+  "turnos.gerenciar": ["recepcao", "admin_tecnico"],
+  "turnos.ler.todos": ["recepcao", "gestor", "admin_tecnico"],
+  "turnos.ler.proprios": ["fisioterapeuta"],
 };
 
 export function capacidadesDePapeis(papeis: readonly Papel[]): Set<Capacidade> {
