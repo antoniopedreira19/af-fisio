@@ -467,6 +467,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      copiar_turnos_semana: {
+        Args: { p_semana_destino: string; p_semana_origem: string }
+        Returns: number
+      }
       criar_consulta_com_paciente_novo: {
         Args: { p_dados_consulta: Json; p_dados_paciente: Json }
         Returns: {
