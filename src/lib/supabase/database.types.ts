@@ -27,8 +27,12 @@ export type Database = {
           fisioterapeuta_id: string | null
           id: string
           inicio_em: string
+          modalidade_repasse:
+            | Database["public"]["Enums"]["modalidade_repasse"]
+            | null
           observacoes: string | null
           paciente_id: string
+          percentual_snapshot: number | null
           preco_cobrado: number
           servico_id: string
           status: Database["public"]["Enums"]["status_consulta"]
@@ -44,8 +48,12 @@ export type Database = {
           fisioterapeuta_id?: string | null
           id?: string
           inicio_em: string
+          modalidade_repasse?:
+            | Database["public"]["Enums"]["modalidade_repasse"]
+            | null
           observacoes?: string | null
           paciente_id: string
+          percentual_snapshot?: number | null
           preco_cobrado: number
           servico_id: string
           status?: Database["public"]["Enums"]["status_consulta"]
@@ -61,8 +69,12 @@ export type Database = {
           fisioterapeuta_id?: string | null
           id?: string
           inicio_em?: string
+          modalidade_repasse?:
+            | Database["public"]["Enums"]["modalidade_repasse"]
+            | null
           observacoes?: string | null
           paciente_id?: string
+          percentual_snapshot?: number | null
           preco_cobrado?: number
           servico_id?: string
           status?: Database["public"]["Enums"]["status_consulta"]
@@ -125,9 +137,11 @@ export type Database = {
           email: string | null
           id: string
           nome_completo: string
+          percentual_consulta: number
           registro_profissional: string | null
           telefone: string | null
           user_id: string | null
+          valor_turno: number
         }
         Insert: {
           ativo?: boolean
@@ -138,9 +152,11 @@ export type Database = {
           email?: string | null
           id?: string
           nome_completo: string
+          percentual_consulta?: number
           registro_profissional?: string | null
           telefone?: string | null
           user_id?: string | null
+          valor_turno?: number
         }
         Update: {
           ativo?: boolean
@@ -151,9 +167,11 @@ export type Database = {
           email?: string | null
           id?: string
           nome_completo?: string
+          percentual_consulta?: number
           registro_profissional?: string | null
           telefone?: string | null
           user_id?: string | null
+          valor_turno?: number
         }
         Relationships: []
       }
@@ -219,6 +237,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      historico_mudancas_turno: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          dados: Json
+          id: string
+          tipo_mudanca: Database["public"]["Enums"]["tipo_mudanca_turno"]
+          turno_id: string
+        }
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          dados: Json
+          id?: string
+          tipo_mudanca: Database["public"]["Enums"]["tipo_mudanca_turno"]
+          turno_id: string
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          dados?: Json
+          id?: string
+          tipo_mudanca?: Database["public"]["Enums"]["tipo_mudanca_turno"]
+          turno_id?: string
+        }
+        Relationships: []
       }
       idempotencia_mutacoes: {
         Row: {
@@ -352,6 +397,50 @@ export type Database = {
         }
         Relationships: []
       }
+      turnos_escala: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          data: string
+          fisioterapeuta_id: string
+          id: string
+          turno: Database["public"]["Enums"]["turno"]
+          valor_turno_snapshot: number
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data: string
+          fisioterapeuta_id: string
+          id?: string
+          turno: Database["public"]["Enums"]["turno"]
+          valor_turno_snapshot: number
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          data?: string
+          fisioterapeuta_id?: string
+          id?: string
+          turno?: Database["public"]["Enums"]["turno"]
+          valor_turno_snapshot?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "turnos_escala_fisioterapeuta_id_fkey"
+            columns: ["fisioterapeuta_id"]
+            isOneToOne: false
+            referencedRelation: "fisioterapeutas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       usuarios_papeis: {
         Row: {
           concedido_em: string
@@ -391,8 +480,12 @@ export type Database = {
           fisioterapeuta_id: string | null
           id: string
           inicio_em: string
+          modalidade_repasse:
+            | Database["public"]["Enums"]["modalidade_repasse"]
+            | null
           observacoes: string | null
           paciente_id: string
+          percentual_snapshot: number | null
           preco_cobrado: number
           servico_id: string
           status: Database["public"]["Enums"]["status_consulta"]
@@ -409,8 +502,13 @@ export type Database = {
         Args: { verificar_papel: Database["public"]["Enums"]["papel_usuario"] }
         Returns: boolean
       }
+      turno_do_horario: {
+        Args: { h: string }
+        Returns: Database["public"]["Enums"]["turno"]
+      }
     }
     Enums: {
+      modalidade_repasse: "turno" | "percentual"
       papel_usuario: "recepcao" | "fisioterapeuta" | "gestor" | "admin_tecnico"
       status_consulta:
         | "agendada"
@@ -428,6 +526,9 @@ export type Database = {
         | "status"
         | "remarcacao"
         | "atribuicao_fisio"
+        | "modalidade_repasse"
+      tipo_mudanca_turno: "criacao" | "exclusao"
+      turno: "manha" | "tarde" | "noite"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -555,6 +656,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      modalidade_repasse: ["turno", "percentual"],
       papel_usuario: ["recepcao", "fisioterapeuta", "gestor", "admin_tecnico"],
       status_consulta: [
         "agendada",
@@ -574,7 +676,10 @@ export const Constants = {
         "status",
         "remarcacao",
         "atribuicao_fisio",
+        "modalidade_repasse",
       ],
+      tipo_mudanca_turno: ["criacao", "exclusao"],
+      turno: ["manha", "tarde", "noite"],
     },
   },
 } as const
