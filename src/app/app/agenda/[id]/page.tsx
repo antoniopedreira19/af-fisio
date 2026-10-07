@@ -88,6 +88,16 @@ export default async function ConsultaDetalhePage({
                 rotulo="Preço cobrado"
                 valor={formatarMoeda(consulta.preco_cobrado)}
               />
+              <Linha
+                rotulo="Modalidade de repasse"
+                valor={
+                  consulta.modalidade_repasse
+                    ? consulta.modalidade_repasse === "turno"
+                      ? "Turno (coberto pelo turno escalado)"
+                      : `Percentual (${consulta.percentual_snapshot ?? 0}%)`
+                    : "—"
+                }
+              />
               {consulta.observacoes ? (
                 <div className="pt-3">
                   <p className="text-muted-foreground">Observações</p>

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { CalendarCheck, Percent } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -31,6 +33,7 @@ import {
 } from "@/components/ui/select";
 import {
   atribuirFisio,
+  mudarModalidadeConsulta,
   mudarStatusConsulta,
   remarcarConsulta,
 } from "@/modules/scheduling/server/consulta-actions";
@@ -46,6 +49,7 @@ type ConsultaMinima = {
   status: StatusConsulta;
   fisioterapeuta_id: string | null;
   inicio_em: string;
+  modalidade_repasse: "turno" | "percentual" | null;
 };
 
 const ROTULO_STATUS: Record<string, string> = {
@@ -72,6 +76,7 @@ export function AcoesConsulta({
   const [confirmacaoStatus, setConfirmacaoStatus] = useState<StatusConsulta | null>(null);
   const [dialogRemarcar, setDialogRemarcar] = useState(false);
   const [dialogAtribuir, setDialogAtribuir] = useState(false);
+  const [dialogModalidade, setDialogModalidade] = useState(false);
 
   const podeAgir = podeGerenciar || podeMudarStatusProprio;
   const transicoes = TRANSICOES_VALIDAS[consulta.status] ?? [];
@@ -138,6 +143,26 @@ export function AcoesConsulta({
               {consulta.fisioterapeuta_id ? "Trocar fisioterapeuta" : "Atribuir fisioterapeuta"}
             </Button>
           ) : null}
+          {podeGerenciar &&
+          consulta.fisioterapeuta_id &&
+          consulta.status !== "concluida" ? (
+            <Button
+              variant="outline"
+              className="w-full justify-start"
+              onClick={() => setDialogModalidade(true)}
+              disabled={pending}
+            >
+              {consulta.modalidade_repasse === "turno" ? (
+                <>
+                  <Percent className="size-4" /> Mudar para % por consulta
+                </>
+              ) : (
+                <>
+                  <CalendarCheck className="size-4" /> Mudar para turno
+                </>
+              )}
+            </Button>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -190,7 +215,78 @@ export function AcoesConsulta({
         fisios={fisios}
         onDone={() => router.refresh()}
       />
+      <DialogMudarModalidade
+        open={dialogModalidade}
+        onOpenChange={setDialogModalidade}
+        consulta={consulta}
+        onDone={() => router.refresh()}
+      />
     </>
+  );
+}
+
+function DialogMudarModalidade({
+  open,
+  onOpenChange,
+  consulta,
+  onDone,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  consulta: ConsultaMinima;
+  onDone: () => void;
+}) {
+  const [pending, startTransition] = useTransition();
+  const novaModalidade: "turno" | "percentual" =
+    consulta.modalidade_repasse === "turno" ? "percentual" : "turno";
+
+  function confirmar() {
+    const fd = new FormData();
+    fd.set("id", consulta.id);
+    fd.set("atualizado_em", consulta.atualizado_em);
+    fd.set("modalidade_repasse", novaModalidade);
+    startTransition(async () => {
+      const r = await mudarModalidadeConsulta(fd);
+      if (r.ok) {
+        toast.success(`Modalidade alterada para ${novaModalidade}.`);
+        onOpenChange(false);
+        onDone();
+      } else {
+        toast.error(r.mensagem);
+      }
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Mudar modalidade de repasse</DialogTitle>
+          <DialogDescription>
+            Atual: <strong>{consulta.modalidade_repasse ?? "—"}</strong>. Nova:{" "}
+            <strong>{novaModalidade}</strong>.
+            {novaModalidade === "turno" ? (
+              <>
+                {" "}
+                O fisioterapeuta precisa estar escalado no turno deste horário.
+              </>
+            ) : null}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={pending}
+          >
+            Cancelar
+          </Button>
+          <Button onClick={confirmar} disabled={pending}>
+            {pending ? "Alterando..." : "Confirmar"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
