@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LogOut, Stethoscope, Users, Wrench } from "lucide-react";
+import { CalendarDays, CalendarRange, LogOut, Stethoscope, Users, Wrench } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { sair } from "@/app/app/actions";
@@ -22,6 +22,12 @@ const ITENS = [
     href: "/app/agenda",
     icon: CalendarDays,
     capacidades: ["consultas.ler.todas", "consultas.ler.proprias"],
+  },
+  {
+    label: "Escala",
+    href: "/app/escala",
+    icon: CalendarRange,
+    capacidades: ["turnos.ler.todos", "turnos.ler.proprios"],
   },
   {
     label: "Pacientes",

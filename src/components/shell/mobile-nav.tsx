@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  CalendarRange,
   LogOut,
   Menu,
   Stethoscope,
@@ -32,6 +33,12 @@ const ITENS = [
     href: "/app/agenda",
     icon: CalendarDays,
     capacidades: ["consultas.ler.todas", "consultas.ler.proprias"],
+  },
+  {
+    label: "Escala",
+    href: "/app/escala",
+    icon: CalendarRange,
+    capacidades: ["turnos.ler.todos", "turnos.ler.proprios"],
   },
   {
     label: "Pacientes",
