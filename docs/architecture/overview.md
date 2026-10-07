@@ -38,7 +38,8 @@ PostgreSQL
 - patients: pacientes e responsáveis — **implementado (TASK 002)**.
 - therapists: profissionais, habilitações e contratos — **implementado (TASK 002, sem contratos)**.
 - services: tipos de atendimento oferecidos — **implementado (TASK 002)**.
-- scheduling: consultas, status, conflito, remarcar, atribuir — **implementado (TASK 002, parte avulsa)**.
+- scheduling: consultas, status, conflito, remarcar, atribuir, modalidade de repasse por consulta — **implementado (TASK 002 + TASK 003)**.
+- schedule: turnos fixos (manhã/tarde/noite), escala semanal, cópia de semana, filtro de disponibilidade — **implementado (TASK 003)**.
 - packages: contratação, saldo e consumo de sessões — pendente (TASK 004).
 - billing: cobranças, pagamentos e alocações — pendente (TASK 005).
 - clinical: prontuário e evoluções — pendente (TASK 006).

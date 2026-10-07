@@ -18,9 +18,11 @@ Capacidades administrativas, clínicas, financeiras e técnicas atribuídas ao u
 
 Dados cadastrais, contato, documentos e situação do paciente. Campos obrigatórios: `nome_completo`, `telefone`. Opcionais: `email`, `cpf` (UNIQUE quando presente), `data_nascimento`, responsável, endereço completo, observações. Campo `ativo` para arquivamento (nunca deleção). `atualizado_em` para concorrência otimista.
 
-### Therapist (`fisioterapeutas`) — implementado (TASK 002)
+### Therapist (`fisioterapeutas`) — implementado (TASK 002, estendido na TASK 003)
 
-Dados profissionais, registro, e-mail, telefone. Vínculo opcional com usuário do sistema via `user_id` (UNIQUE quando presente). Serviços habilitados — não implementado no MVP (qualquer fisio pode qualquer serviço). Contratos de remuneração virão em TASK 007.
+Dados profissionais, registro, e-mail, telefone. Vínculo opcional com usuário do sistema via `user_id` (UNIQUE quando presente). Serviços habilitados — não implementado no MVP (qualquer fisio pode qualquer serviço). Contratos de remuneração completos virão em TASK 007.
+
+Campos de remuneração de referência (TASK 003): `valor_turno` (NUMERIC(10,2), default 70.00) e `percentual_consulta` (0–100, default 0). Snapshotados em `turnos_escala.valor_turno_snapshot` e `consultas.percentual_snapshot` no momento da alocação/atribuição; alterar os valores de referência não afeta registros anteriores.
 
 ### Service (`servicos`) — implementado (TASK 002)
 
@@ -34,23 +36,29 @@ Regra de remuneração do fisioterapeuta com modalidade, parâmetros e vigência
 
 ### ShiftDefinition
 
-Definição reutilizável opcional de um intervalo de turno.
+Enum fixo `turno` (TASK 003): `manha` (05–12h), `tarde` (13–17h), `noite` (18–23h). Função helper `turno_do_horario(timestamptz) → turno` (SQL) e `turnoDoHorario(iso)` (TS, timezone America/Sao_Paulo).
 
-### DailyShiftAssignment
+### TurnoEscala (`turnos_escala`) — implementado (TASK 003)
 
-Alocação de um fisioterapeuta em data e intervalo, com presença e valor aplicável.
+Alocação de um fisioterapeuta em um turno fixo (manha/tarde/noite) de um dia específico. UNIQUE(`fisioterapeuta_id`, `data`, `turno`) impede duplicata. Carrega `valor_turno_snapshot` congelado pelo trigger `aplicar_snapshot_valor_turno` no momento da criação. RPC `copiar_turnos_semana(origem, destino)` duplica a escala de uma semana em um clique.
+
+### HistoricoMudancaTurno (`historico_mudancas_turno`) — implementado (TASK 003)
+
+Trilha append-only de criação/remoção de turnos. Enum `tipo_mudanca_turno`: `criacao`, `remocao`. Escrita exclusiva via trigger `SECURITY DEFINER`. `REVOKE UPDATE, DELETE` para todos roles aplicacionais.
 
 ### Availability
 
-Disponibilidade do profissional fora ou dentro de escala remunerada.
+Disponibilidade do profissional fora ou dentro de escala remunerada. No MVP, a disponibilidade efetiva é derivada de `turnos_escala`.
 
-### Appointment (`consultas`) — implementado (TASK 002)
+### Appointment (`consultas`) — implementado (TASK 002, estendido na TASK 003)
 
 Consulta com `paciente_id`, `servico_id`, `fisioterapeuta_id` (nullable — pode nascer sem fisio), `inicio_em`, `fim_em` (`timestamptz`), `status` (enum `status_consulta`: agendada, confirmada, concluida, cancelada, falta), `observacoes`, `preco_cobrado` (snapshot do preço do serviço no momento do agendamento), `concluida_em`/`cancelada_em` (preenchidos por trigger). Invariantes garantidas pelo banco: `fim_em > inicio_em`, concluída exige fisio, EXCLUDE constraint impede sobreposição do mesmo fisio em status não terminal.
 
-### AppointmentStatusHistory (`historico_mudancas_consulta`) — implementado (TASK 002)
+Campos de repasse (TASK 003): `modalidade_repasse` (enum `modalidade_repasse`: `turno` | `percentual` | NULL) e `percentual_snapshot` (preenchido quando `modalidade=percentual`, nulo caso contrário). Trigger `validar_modalidade_turno` bloqueia `modalidade=turno` sem turno escalado correspondente. Default inteligente aplicado pela action: fisio escalado no turno → `turno`; fora → `percentual`.
 
-Trilha append-only de mudanças em consultas. Enum `tipo_mudanca`: criacao, status, remarcacao, atribuicao_fisio. Escrita exclusivamente via trigger `SECURITY DEFINER`. `REVOKE UPDATE, DELETE` para todos roles aplicacionais.
+### AppointmentStatusHistory (`historico_mudancas_consulta`) — implementado (TASK 002, estendido na TASK 003)
+
+Trilha append-only de mudanças em consultas. Enum `tipo_mudanca_consulta`: `criacao`, `status`, `remarcacao`, `atribuicao_fisio`, `modalidade_repasse` (adicionado na TASK 003). Escrita exclusivamente via trigger `SECURITY DEFINER`. `REVOKE UPDATE, DELETE` para todos roles aplicacionais.
 
 ## Pacotes
 
