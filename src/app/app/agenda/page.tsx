@@ -13,7 +13,9 @@ import { formatarHora, formatarDataCurta } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
+import { CalendarioDia } from "./calendario-dia";
 import { NavegacaoDia } from "./navegacao-dia";
+import { ToggleModo } from "./toggle-modo";
 
 export const metadata = { title: "Agenda — AF Fisio" };
 
@@ -58,7 +60,7 @@ const CORES_STATUS: Record<
 export default async function AgendaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ data?: string }>;
+  searchParams: Promise<{ data?: string; modo?: string }>;
 }) {
   const auth = await autorizar("consultas.ler.todas");
   const authProprias = !auth.ok
@@ -78,6 +80,7 @@ export default async function AgendaPage({
 
   const params = await searchParams;
   const data = params.data?.trim() || dataHojeBR();
+  const modo = params.modo === "lista" ? "lista" : "calendario";
 
   const todas = await listarConsultasDoDia(data);
   const semFisio = todas.filter((c) => !c.fisioterapeuta_id).length;
@@ -89,13 +92,16 @@ export default async function AgendaPage({
         titulo="Agenda"
         descricao={formatarDataCurta(`${data}T12:00:00Z`)}
         acoes={
-          podeGerenciar ? (
-            <Button asChild>
-              <Link href="/app/agenda/nova">
-                <Plus className="size-4" /> Nova consulta
-              </Link>
-            </Button>
-          ) : null
+          <div className="flex items-center gap-2">
+            <ToggleModo modoAtual={modo} />
+            {podeGerenciar ? (
+              <Button asChild>
+                <Link href="/app/agenda/nova">
+                  <Plus className="size-4" /> Nova consulta
+                </Link>
+              </Button>
+            ) : null}
+          </div>
         }
       />
       <main className="mx-auto w-full max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
@@ -129,6 +135,8 @@ export default async function AgendaPage({
               ) : null
             }
           />
+        ) : modo === "calendario" ? (
+          <CalendarioDia consultas={todas} />
         ) : (
           <ul className="space-y-2">
             {todas.map((c) => {
