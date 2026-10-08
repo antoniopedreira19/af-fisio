@@ -113,4 +113,31 @@ describe("mapa de capacidades", () => {
       expect(temCapacidade([papel], capacidade)).toBe(esperado);
     });
   });
+
+  describe("capacidades do financeiro (TASK 005)", () => {
+    it.each([
+      ["cobrancas.ler", "recepcao", true],
+      ["cobrancas.ler", "gestor", true],
+      ["cobrancas.ler", "admin_tecnico", true],
+      ["cobrancas.ler", "fisioterapeuta", false],
+      ["cobrancas.gerenciar", "recepcao", true],
+      ["cobrancas.gerenciar", "admin_tecnico", true],
+      ["cobrancas.gerenciar", "gestor", false],
+      ["cobrancas.gerenciar", "fisioterapeuta", false],
+      ["pagamentos.ler", "recepcao", true],
+      ["pagamentos.ler", "gestor", true],
+      ["pagamentos.ler", "admin_tecnico", true],
+      ["pagamentos.ler", "fisioterapeuta", false],
+      ["pagamentos.gerenciar", "recepcao", true],
+      ["pagamentos.gerenciar", "admin_tecnico", true],
+      ["pagamentos.gerenciar", "gestor", false],
+      ["pagamentos.gerenciar", "fisioterapeuta", false],
+      ["pagamentos.estornar", "recepcao", true],
+      ["pagamentos.estornar", "admin_tecnico", true],
+      ["pagamentos.estornar", "gestor", false],
+      ["pagamentos.estornar", "fisioterapeuta", false],
+    ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
+      expect(temCapacidade([papel], capacidade)).toBe(esperado);
+    });
+  });
 });
