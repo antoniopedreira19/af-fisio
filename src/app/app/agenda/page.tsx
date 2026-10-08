@@ -179,6 +179,19 @@ export default async function AgendaPage({
                       <span className="hidden text-sm font-medium tabular-nums text-muted-foreground sm:inline">
                         {formatarMoeda(c.preco_cobrado)}
                       </span>
+                      {c.cobranca_status ? (
+                        <span
+                          aria-label={`Pagamento: ${c.cobranca_status}`}
+                          title={`Pagamento: ${c.cobranca_status}`}
+                          className={cn(
+                            "inline-block size-2 shrink-0 rounded-full",
+                            c.cobranca_status === "quitada" && "bg-emerald-500",
+                            c.cobranca_status === "parcial" && "bg-amber-500",
+                            c.cobranca_status === "aberta" && "bg-slate-400",
+                            c.cobranca_status === "cancelada" && "bg-rose-500",
+                          )}
+                        />
+                      ) : null}
                       <Badge
                         variant="outline"
                         className={cn("border px-2 text-[11px] font-medium", estilo.badge)}

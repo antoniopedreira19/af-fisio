@@ -89,13 +89,25 @@ export function CalendarioDia({ consultas }: { consultas: ConsultaExpandida[] })
               key={c.id}
               href={`/app/agenda/${c.id}`}
               className={cn(
-                "col-start-2 mx-2 overflow-hidden rounded-md border-l-4 border p-2 text-xs shadow-sm transition-shadow hover:shadow-md",
+                "relative col-start-2 mx-2 overflow-hidden rounded-md border-l-4 border p-2 text-xs shadow-sm transition-shadow hover:shadow-md",
                 classe,
               )}
               style={{
                 gridRow: `${inicioSlot + 1} / span ${slots}`,
               }}
             >
+              {c.cobranca_status ? (
+                <span
+                  className={cn(
+                    "absolute right-1 top-1 size-2 rounded-full",
+                    c.cobranca_status === "quitada" && "bg-emerald-500",
+                    c.cobranca_status === "parcial" && "bg-amber-500",
+                    c.cobranca_status === "aberta" && "bg-slate-400",
+                    c.cobranca_status === "cancelada" && "bg-rose-500",
+                  )}
+                  title={`Pagamento: ${c.cobranca_status}`}
+                />
+              ) : null}
               <div className="font-semibold tabular-nums">
                 {formatarHora(c.inicio_em)}
               </div>

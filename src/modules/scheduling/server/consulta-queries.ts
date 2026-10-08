@@ -13,7 +13,28 @@ export type ConsultaExpandida = Consulta & {
     preco: number;
   } | null;
   fisioterapeuta: { id: string; nome_completo: string } | null;
+  cobranca_status: "aberta" | "parcial" | "quitada" | "cancelada" | null;
 };
+
+async function anexarStatusCobranca(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  consultas: Array<Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">>,
+): Promise<ConsultaExpandida[]> {
+  const ids = consultas.map((c) => c.id);
+  if (ids.length === 0) return [] as ConsultaExpandida[];
+  const { data } = await supabase
+    .from("vw_cobrancas")
+    .select("consulta_id, status")
+    .in("consulta_id", ids);
+  const mapa = new Map<string, ConsultaExpandida["cobranca_status"]>();
+  for (const row of data ?? []) {
+    if (row.consulta_id && row.status) mapa.set(row.consulta_id, row.status);
+  }
+  return consultas.map((c) => ({
+    ...c,
+    cobranca_status: mapa.get(c.id) ?? null,
+  })) as ConsultaExpandida[];
+}
 
 export type HistoricoMudanca =
   Database["public"]["Tables"]["historico_mudancas_consulta"]["Row"];
@@ -43,7 +64,10 @@ export async function listarConsultasDoDia(
     .lte("inicio_em", fim)
     .order("inicio_em");
   if (error) throw error;
-  return (data ?? []) as unknown as ConsultaExpandida[];
+  return anexarStatusCobranca(
+    supabase,
+    (data ?? []) as unknown as Array<Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">>,
+  );
 }
 
 export async function buscarConsultaPorId(
@@ -56,7 +80,11 @@ export async function buscarConsultaPorId(
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
-  return data as unknown as ConsultaExpandida | null;
+  if (!data) return null;
+  const [withStatus] = await anexarStatusCobranca(supabase, [
+    data as unknown as Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">,
+  ]);
+  return withStatus ?? null;
 }
 
 export async function listarHistoricoConsulta(
@@ -84,5 +112,8 @@ export async function listarConsultasDoPaciente(
     .order("inicio_em", { ascending: false })
     .limit(limite);
   if (error) throw error;
-  return (data ?? []) as unknown as ConsultaExpandida[];
+  return anexarStatusCobranca(
+    supabase,
+    (data ?? []) as unknown as Array<Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">>,
+  );
 }
