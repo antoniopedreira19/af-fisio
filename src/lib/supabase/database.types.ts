@@ -128,6 +128,7 @@ export type Database = {
             | null
           observacoes: string | null
           paciente_id: string
+          pacote_id: string | null
           percentual_snapshot: number | null
           preco_cobrado: number
           servico_id: string
@@ -149,6 +150,7 @@ export type Database = {
             | null
           observacoes?: string | null
           paciente_id: string
+          pacote_id?: string | null
           percentual_snapshot?: number | null
           preco_cobrado: number
           servico_id: string
@@ -170,6 +172,7 @@ export type Database = {
             | null
           observacoes?: string | null
           paciente_id?: string
+          pacote_id?: string | null
           percentual_snapshot?: number | null
           preco_cobrado?: number
           servico_id?: string
@@ -188,6 +191,13 @@ export type Database = {
             columns: ["paciente_id"]
             isOneToOne: false
             referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultas_pacote_id_fkey"
+            columns: ["pacote_id"]
+            isOneToOne: false
+            referencedRelation: "pacotes_sessao"
             referencedColumns: ["id"]
           },
           {
@@ -516,6 +526,70 @@ export type Database = {
         }
         Relationships: []
       }
+      pacotes_sessao: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          fisioterapeuta_id: string | null
+          id: string
+          observacao: string | null
+          paciente_id: string
+          preco_por_sessao: number
+          quantidade_total: number
+          servico_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          fisioterapeuta_id?: string | null
+          id?: string
+          observacao?: string | null
+          paciente_id: string
+          preco_por_sessao: number
+          quantidade_total: number
+          servico_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          fisioterapeuta_id?: string | null
+          id?: string
+          observacao?: string | null
+          paciente_id?: string
+          preco_por_sessao?: number
+          quantidade_total?: number
+          servico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pacotes_sessao_fisioterapeuta_id_fkey"
+            columns: ["fisioterapeuta_id"]
+            isOneToOne: false
+            referencedRelation: "fisioterapeutas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pacotes_sessao_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pacotes_sessao_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pagamentos: {
         Row: {
           atualizado_em: string
@@ -744,6 +818,7 @@ export type Database = {
             | null
           observacoes: string | null
           paciente_id: string
+          pacote_id: string | null
           percentual_snapshot: number | null
           preco_cobrado: number
           servico_id: string
