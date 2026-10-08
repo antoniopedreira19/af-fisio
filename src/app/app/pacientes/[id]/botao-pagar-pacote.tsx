@@ -1,11 +1,30 @@
 "use client";
 
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 
-export function BotaoPagarPacote(_: { pacoteId: string; pacienteId: string }) {
+import { DialogPagarPacote } from "./dialog-pagar-pacote";
+
+export function BotaoPagarPacote({
+  pacoteId,
+  pacienteId,
+}: {
+  pacoteId: string;
+  pacienteId: string;
+}) {
+  const [open, setOpen] = useState(false);
   return (
-    <Button className="w-full" disabled>
-      Pagar pacote inteiro (em breve)
-    </Button>
+    <>
+      <Button className="w-full" onClick={() => setOpen(true)}>
+        Pagar pacote inteiro
+      </Button>
+      <DialogPagarPacote
+        open={open}
+        onOpenChange={setOpen}
+        pacoteId={pacoteId}
+        pacienteId={pacienteId}
+      />
+    </>
   );
 }
