@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Package } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { formatarHora } from "@/lib/data-br";
@@ -96,6 +97,12 @@ export function CalendarioDia({ consultas }: { consultas: ConsultaExpandida[] })
                 gridRow: `${inicioSlot + 1} / span ${slots}`,
               }}
             >
+              {c.pacote ? (
+                <Package
+                  className="absolute left-1 top-1 size-3 opacity-70"
+                  aria-label={`Sessão ${c.pacote_posicao}/${c.pacote.quantidade_total}`}
+                />
+              ) : null}
               {c.cobranca_status ? (
                 <span
                   className={cn(

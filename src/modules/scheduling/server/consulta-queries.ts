@@ -13,15 +13,23 @@ export type ConsultaExpandida = Consulta & {
     preco: number;
   } | null;
   fisioterapeuta: { id: string; nome_completo: string } | null;
+  pacote: {
+    id: string;
+    quantidade_total: number;
+    servico: { nome: string } | null;
+  } | null;
   cobranca_status: "aberta" | "parcial" | "quitada" | "cancelada" | null;
+  pacote_posicao: number | null;
 };
+
+type ConsultaBase = Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status" | "pacote_posicao">;
 
 async function anexarStatusCobranca(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
-  consultas: Array<Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">>,
-): Promise<ConsultaExpandida[]> {
+  consultas: ConsultaBase[],
+): Promise<Array<ConsultaBase & { cobranca_status: ConsultaExpandida["cobranca_status"] }>> {
   const ids = consultas.map((c) => c.id);
-  if (ids.length === 0) return [] as ConsultaExpandida[];
+  if (ids.length === 0) return [];
   const { data } = await supabase
     .from("vw_cobrancas")
     .select("consulta_id, status")
@@ -33,7 +41,49 @@ async function anexarStatusCobranca(
   return consultas.map((c) => ({
     ...c,
     cobranca_status: mapa.get(c.id) ?? null,
+  }));
+}
+
+async function anexarPosicoesDePacote(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  consultas: Array<ConsultaBase & { cobranca_status: ConsultaExpandida["cobranca_status"] }>,
+): Promise<ConsultaExpandida[]> {
+  const pacoteIds = Array.from(
+    new Set(consultas.map((c) => c.pacote?.id).filter((x): x is string => Boolean(x))),
+  );
+  if (pacoteIds.length === 0) {
+    return consultas.map((c) => ({ ...c, pacote_posicao: null })) as ConsultaExpandida[];
+  }
+  const { data } = await supabase
+    .from("consultas")
+    .select("id, pacote_id, inicio_em")
+    .in("pacote_id", pacoteIds)
+    .order("inicio_em");
+
+  const porPacote = new Map<string, Array<{ id: string; inicio: string }>>();
+  for (const s of data ?? []) {
+    if (!s.pacote_id) continue;
+    const arr = porPacote.get(s.pacote_id) ?? [];
+    arr.push({ id: s.id, inicio: s.inicio_em });
+    porPacote.set(s.pacote_id, arr);
+  }
+  const mapaPos = new Map<string, number>();
+  for (const [, arr] of porPacote) {
+    arr.forEach((s, idx) => mapaPos.set(s.id, idx + 1));
+  }
+
+  return consultas.map((c) => ({
+    ...c,
+    pacote_posicao: mapaPos.get(c.id) ?? null,
   })) as ConsultaExpandida[];
+}
+
+async function enriquecer(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  consultas: ConsultaBase[],
+): Promise<ConsultaExpandida[]> {
+  const comStatus = await anexarStatusCobranca(supabase, consultas);
+  return anexarPosicoesDePacote(supabase, comStatus);
 }
 
 export type HistoricoMudanca =
@@ -49,7 +99,11 @@ const CONSULTA_EXPANDIDA_SELECT = `
   *,
   paciente:pacientes!consultas_paciente_id_fkey (id, nome_completo, telefone),
   servico:servicos!consultas_servico_id_fkey (id, nome, duracao_minutos, preco),
-  fisioterapeuta:fisioterapeutas!consultas_fisioterapeuta_id_fkey (id, nome_completo)
+  fisioterapeuta:fisioterapeutas!consultas_fisioterapeuta_id_fkey (id, nome_completo),
+  pacote:pacotes_sessao!consultas_pacote_id_fkey (
+    id, quantidade_total,
+    servico:servicos!pacotes_sessao_servico_id_fkey (nome)
+  )
 `;
 
 export async function listarConsultasDoDia(
@@ -64,10 +118,7 @@ export async function listarConsultasDoDia(
     .lte("inicio_em", fim)
     .order("inicio_em");
   if (error) throw error;
-  return anexarStatusCobranca(
-    supabase,
-    (data ?? []) as unknown as Array<Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">>,
-  );
+  return enriquecer(supabase, (data ?? []) as unknown as ConsultaBase[]);
 }
 
 export async function buscarConsultaPorId(
@@ -81,10 +132,8 @@ export async function buscarConsultaPorId(
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const [withStatus] = await anexarStatusCobranca(supabase, [
-    data as unknown as Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">,
-  ]);
-  return withStatus ?? null;
+  const [enriched] = await enriquecer(supabase, [data as unknown as ConsultaBase]);
+  return enriched ?? null;
 }
 
 export async function listarHistoricoConsulta(
@@ -112,8 +161,5 @@ export async function listarConsultasDoPaciente(
     .order("inicio_em", { ascending: false })
     .limit(limite);
   if (error) throw error;
-  return anexarStatusCobranca(
-    supabase,
-    (data ?? []) as unknown as Array<Consulta & Omit<ConsultaExpandida, keyof Consulta | "cobranca_status">>,
-  );
+  return enriquecer(supabase, (data ?? []) as unknown as ConsultaBase[]);
 }

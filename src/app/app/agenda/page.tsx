@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, CalendarDays, ChevronRight, Plus } from "lucide-react";
+import { AlertTriangle, CalendarDays, ChevronRight, Package, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -179,6 +179,15 @@ export default async function AgendaPage({
                       <span className="hidden text-sm font-medium tabular-nums text-muted-foreground sm:inline">
                         {formatarMoeda(c.preco_cobrado)}
                       </span>
+                      {c.pacote ? (
+                        <span
+                          aria-label={`Sessão ${c.pacote_posicao}/${c.pacote.quantidade_total}`}
+                          title={`Sessão ${c.pacote_posicao}/${c.pacote.quantidade_total} do pacote de ${c.pacote.servico?.nome ?? "—"}`}
+                          className="inline-flex items-center text-muted-foreground"
+                        >
+                          <Package className="size-3.5" />
+                        </span>
+                      ) : null}
                       {c.cobranca_status ? (
                         <span
                           aria-label={`Pagamento: ${c.cobranca_status}`}
