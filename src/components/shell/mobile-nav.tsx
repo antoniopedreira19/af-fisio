@@ -82,12 +82,12 @@ export function MobileNav({ sessao }: { sessao: SessaoShell }) {
         </Button>
       </SheetTrigger>
       <SheetContent
-        className="w-[300px] border-0 bg-[#0a1f1a] p-0 text-white"
+        className="w-[300px] border-0 bg-white p-0 text-slate-700"
         side="left"
       >
-        <SheetHeader className="border-b border-white/5 p-5 text-left">
-          <SheetTitle className="flex items-center gap-3 text-white">
-            <LogoMark />
+        <SheetHeader className="border-b border-border p-5 text-left">
+          <SheetTitle className="flex items-center gap-3 text-slate-900">
+            <LogoMark size={36} />
             AF Fisio
           </SheetTitle>
         </SheetHeader>
@@ -100,8 +100,10 @@ export function MobileNav({ sessao }: { sessao: SessaoShell }) {
                 <Link
                   href={item.href}
                   className={cn(
-                    "flex h-12 w-full items-center gap-3 rounded-xl px-3 text-sm",
-                    ativo ? "bg-primary/20 text-white" : "text-white/60",
+                    "flex h-12 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium",
+                    ativo
+                      ? "bg-primary/10 text-primary"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
                   )}
                 >
                   <Icon className="size-4" />
@@ -110,11 +112,13 @@ export function MobileNav({ sessao }: { sessao: SessaoShell }) {
               </SheetClose>
             );
           })}
-          <div className="mt-4 border-t border-white/5 pt-4">
-            <p className="truncate px-3 text-sm text-white">{sessao.email ?? "—"}</p>
+          <div className="mt-4 border-t border-border pt-4">
+            <p className="truncate px-3 text-sm text-slate-900">
+              {sessao.email ?? "—"}
+            </p>
             <form action={sair} className="mt-2">
               <button
-                className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-white/60 hover:bg-white/8 hover:text-white"
+                className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 type="submit"
               >
                 <LogOut className="size-4" />

@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, CalendarRange, DollarSign, LogOut, Stethoscope, Users, Wrench } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarRange,
+  DollarSign,
+  LogOut,
+  Stethoscope,
+  Users,
+  Wrench,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { sair } from "@/app/app/actions";
@@ -69,13 +77,22 @@ export function Sidebar({ sessao }: { sessao: SessaoShell }) {
   );
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] flex-col border-r border-white/5 bg-[#0a1f1a] text-white lg:flex">
-      <div className="flex h-[72px] items-center gap-3 border-b border-white/5 px-5">
-        <LogoMark />
-        <span className="text-lg font-semibold tracking-tight">AF Fisio</span>
+    <aside
+      className={cn(
+        "group/sidebar fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden",
+        "w-[72px] hover:w-[240px]",
+        "border-r border-border bg-white text-slate-700 shadow-sm",
+        "transition-[width] duration-200 ease-out lg:flex",
+      )}
+      aria-label="Navegação lateral"
+    >
+      {/* Topo com logo (sempre centralizada na faixa de 72px) */}
+      <div className="flex h-[72px] shrink-0 items-center justify-start border-b border-border px-[14px]">
+        <LogoMark size={44} />
       </div>
 
-      <nav aria-label="Navegação principal" className="flex-1 space-y-1 p-3">
+      {/* Itens de menu */}
+      <nav className="flex-1 space-y-1 overflow-hidden p-2">
         {itensVisiveis.map((item) => {
           const ativo = pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
@@ -85,33 +102,61 @@ export function Sidebar({ sessao }: { sessao: SessaoShell }) {
               href={item.href}
               aria-current={ativo ? "page" : undefined}
               className={cn(
-                "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                "relative flex h-11 items-center gap-3 rounded-xl px-[14px] text-sm font-medium transition-colors",
                 ativo
-                  ? "bg-primary/20 text-white"
-                  : "text-white/60 hover:bg-white/8 hover:text-white",
+                  ? "bg-primary/10 text-primary"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
               )}
             >
-              <Icon className="size-[18px]" />
-              {item.label}
+              {ativo ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-primary"
+                />
+              ) : null}
+              <Icon className="size-5 shrink-0" />
+              <span
+                className={cn(
+                  "whitespace-nowrap opacity-0 transition-opacity delay-75 duration-150",
+                  "group-hover/sidebar:opacity-100",
+                )}
+              >
+                {item.label}
+              </span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t border-white/5 p-3">
-        <div className="mb-2 rounded-xl border border-white/5 bg-white/[0.04] p-2.5 text-xs">
-          <strong className="block truncate text-white">{sessao.email ?? "—"}</strong>
-          <small className="block truncate text-white/50">
+      {/* Rodapé — info do usuário e sair */}
+      <div className="shrink-0 border-t border-border p-2">
+        <div
+          className={cn(
+            "mb-2 overflow-hidden rounded-xl px-[10px] py-2 text-xs opacity-0 transition-opacity delay-75 duration-150",
+            "group-hover/sidebar:opacity-100",
+          )}
+        >
+          <strong className="block truncate text-slate-900">
+            {sessao.email ?? "—"}
+          </strong>
+          <small className="block truncate text-slate-500">
             {sessao.papeis.map((p) => ROTULO_PAPEL[p] ?? p).join(" · ")}
           </small>
         </div>
         <form action={sair}>
           <button
             type="submit"
-            className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-white/60 hover:bg-white/8 hover:text-white"
+            className="flex h-11 w-full items-center gap-3 rounded-xl px-[14px] text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
-            <LogOut className="size-4" />
-            Sair
+            <LogOut className="size-5 shrink-0" />
+            <span
+              className={cn(
+                "whitespace-nowrap opacity-0 transition-opacity delay-75 duration-150",
+                "group-hover/sidebar:opacity-100",
+              )}
+            >
+              Sair
+            </span>
           </button>
         </form>
       </div>

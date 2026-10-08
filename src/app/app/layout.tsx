@@ -22,7 +22,7 @@ export default async function AppLayout({
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <Sidebar sessao={sessaoShell} />
-      <div className="lg:pl-[240px]">
+      <div className="lg:pl-[72px]">
         <div className="flex items-center gap-2 border-b border-border bg-card/80 px-4 py-2 lg:hidden">
           <MobileNav sessao={sessaoShell} />
           <span className="text-sm font-semibold tracking-tight">AF Fisio</span>
