@@ -10,11 +10,107 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
+      alocacoes_pagamento: {
+        Row: {
+          cobranca_id: string
+          criado_em: string
+          criado_por: string | null
+          id: string
+          pagamento_id: string
+          valor_alocado: number
+        }
+        Insert: {
+          cobranca_id: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          pagamento_id: string
+          valor_alocado: number
+        }
+        Update: {
+          cobranca_id?: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          pagamento_id?: string
+          valor_alocado?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alocacoes_pagamento_cobranca_id_fkey"
+            columns: ["cobranca_id"]
+            isOneToOne: false
+            referencedRelation: "cobrancas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alocacoes_pagamento_cobranca_id_fkey"
+            columns: ["cobranca_id"]
+            isOneToOne: false
+            referencedRelation: "vw_cobrancas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alocacoes_pagamento_pagamento_id_fkey"
+            columns: ["pagamento_id"]
+            isOneToOne: false
+            referencedRelation: "pagamentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cobrancas: {
+        Row: {
+          atualizado_em: string
+          cancelada_em: string | null
+          consulta_id: string
+          criado_em: string
+          id: string
+          paciente_id: string
+          valor: number
+        }
+        Insert: {
+          atualizado_em?: string
+          cancelada_em?: string | null
+          consulta_id: string
+          criado_em?: string
+          id?: string
+          paciente_id: string
+          valor: number
+        }
+        Update: {
+          atualizado_em?: string
+          cancelada_em?: string | null
+          consulta_id?: string
+          criado_em?: string
+          id?: string
+          paciente_id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cobrancas_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: true
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cobrancas_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       consultas: {
         Row: {
           atualizado_em: string
@@ -99,6 +195,38 @@ export type Database = {
             columns: ["servico_id"]
             isOneToOne: false
             referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estornos_pagamento: {
+        Row: {
+          estornado_em: string
+          estornado_por: string | null
+          id: string
+          motivo: string | null
+          pagamento_id: string
+        }
+        Insert: {
+          estornado_em?: string
+          estornado_por?: string | null
+          id?: string
+          motivo?: string | null
+          pagamento_id: string
+        }
+        Update: {
+          estornado_em?: string
+          estornado_por?: string | null
+          id?: string
+          motivo?: string | null
+          pagamento_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estornos_pagamento_pagamento_id_fkey"
+            columns: ["pagamento_id"]
+            isOneToOne: true
+            referencedRelation: "pagamentos"
             referencedColumns: ["id"]
           },
         ]
@@ -238,6 +366,36 @@ export type Database = {
           },
         ]
       }
+      historico_mudancas_financeiro: {
+        Row: {
+          ator_id: string | null
+          criado_em: string
+          entidade: string
+          entidade_id: string
+          id: string
+          metadata: Json | null
+          tipo_mudanca: string
+        }
+        Insert: {
+          ator_id?: string | null
+          criado_em?: string
+          entidade: string
+          entidade_id: string
+          id?: string
+          metadata?: Json | null
+          tipo_mudanca: string
+        }
+        Update: {
+          ator_id?: string | null
+          criado_em?: string
+          entidade?: string
+          entidade_id?: string
+          id?: string
+          metadata?: Json | null
+          tipo_mudanca?: string
+        }
+        Relationships: []
+      }
       historico_mudancas_turno: {
         Row: {
           alterado_em: string
@@ -358,6 +516,53 @@ export type Database = {
         }
         Relationships: []
       }
+      pagamentos: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          criado_por: string | null
+          id: string
+          meio: Database["public"]["Enums"]["meio_pagamento"]
+          observacao: string | null
+          paciente_id: string
+          recebido_em: string
+          status: Database["public"]["Enums"]["status_pagamento"]
+          valor_total: number
+        }
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          meio: Database["public"]["Enums"]["meio_pagamento"]
+          observacao?: string | null
+          paciente_id: string
+          recebido_em: string
+          status?: Database["public"]["Enums"]["status_pagamento"]
+          valor_total: number
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          meio?: Database["public"]["Enums"]["meio_pagamento"]
+          observacao?: string | null
+          paciente_id?: string
+          recebido_em?: string
+          status?: Database["public"]["Enums"]["status_pagamento"]
+          valor_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       servicos: {
         Row: {
           ativo: boolean
@@ -464,7 +669,57 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      vw_cobrancas: {
+        Row: {
+          atualizado_em: string | null
+          cancelada_em: string | null
+          consulta_id: string | null
+          criado_em: string | null
+          id: string | null
+          paciente_id: string | null
+          status: Database["public"]["Enums"]["status_cobranca"] | null
+          valor: number | null
+          valor_alocado: number | null
+        }
+        Insert: {
+          atualizado_em?: string | null
+          cancelada_em?: string | null
+          consulta_id?: string | null
+          criado_em?: string | null
+          id?: string | null
+          paciente_id?: string | null
+          status?: never
+          valor?: number | null
+          valor_alocado?: never
+        }
+        Update: {
+          atualizado_em?: string | null
+          cancelada_em?: string | null
+          consulta_id?: string | null
+          criado_em?: string | null
+          id?: string | null
+          paciente_id?: string | null
+          status?: never
+          valor?: number | null
+          valor_alocado?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cobrancas_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: true
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cobrancas_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       copiar_turnos_semana: {
@@ -502,6 +757,10 @@ export type Database = {
         }
       }
       fisioterapeuta_do_usuario_atual: { Args: never; Returns: string }
+      status_da_cobranca: {
+        Args: { p_cobranca_id: string }
+        Returns: Database["public"]["Enums"]["status_cobranca"]
+      }
       tem_papel: {
         Args: { verificar_papel: Database["public"]["Enums"]["papel_usuario"] }
         Returns: boolean
@@ -512,14 +771,17 @@ export type Database = {
       }
     }
     Enums: {
+      meio_pagamento: "pix" | "cartao"
       modalidade_repasse: "turno" | "percentual"
       papel_usuario: "recepcao" | "fisioterapeuta" | "gestor" | "admin_tecnico"
+      status_cobranca: "aberta" | "parcial" | "quitada" | "cancelada"
       status_consulta:
         | "agendada"
         | "confirmada"
         | "concluida"
         | "cancelada"
         | "falta"
+      status_pagamento: "ativo" | "estornado"
       tipo_evento_auditoria_acesso:
         | "login.sucesso"
         | "login.falha"
@@ -660,8 +922,10 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      meio_pagamento: ["pix", "cartao"],
       modalidade_repasse: ["turno", "percentual"],
       papel_usuario: ["recepcao", "fisioterapeuta", "gestor", "admin_tecnico"],
+      status_cobranca: ["aberta", "parcial", "quitada", "cancelada"],
       status_consulta: [
         "agendada",
         "confirmada",
@@ -669,6 +933,7 @@ export const Constants = {
         "cancelada",
         "falta",
       ],
+      status_pagamento: ["ativo", "estornado"],
       tipo_evento_auditoria_acesso: [
         "login.sucesso",
         "login.falha",
