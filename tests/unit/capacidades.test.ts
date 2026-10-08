@@ -114,6 +114,17 @@ describe("mapa de capacidades", () => {
     });
   });
 
+  describe("capacidades de pacotes (TASK 004)", () => {
+    it.each([
+      ["pacotes.gerenciar", "recepcao", true],
+      ["pacotes.gerenciar", "admin_tecnico", true],
+      ["pacotes.gerenciar", "gestor", false],
+      ["pacotes.gerenciar", "fisioterapeuta", false],
+    ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
+      expect(temCapacidade([papel], capacidade)).toBe(esperado);
+    });
+  });
+
   describe("capacidades do financeiro (TASK 005)", () => {
     it.each([
       ["cobrancas.ler", "recepcao", true],
