@@ -16,10 +16,14 @@ import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarPacientePorId } from "@/modules/patients/server/paciente-queries";
 import { listarConsultasDoPaciente } from "@/modules/scheduling/server/consulta-queries";
+import { listarCobrancasDoPaciente } from "@/modules/billing/server/cobranca-queries";
+import { listarPagamentosDoPaciente } from "@/modules/billing/server/pagamento-queries";
+import { listarCreditosDisponiveis } from "@/modules/billing/server/credito-queries";
 import { formatarDataHora } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
 
 import { DialogArquivar } from "./dialog-arquivar";
+import { SeccaoFinanceiro } from "./seccao-financeiro";
 
 function formatarCpf(cpf: string | null): string {
   if (!cpf || cpf.length !== 11) return cpf ?? "—";
@@ -43,6 +47,14 @@ export default async function PacienteDetalhePage({
 
   const consultas = await listarConsultasDoPaciente(id, 20);
   const podeGerenciar = auth.sessao.capacidades.has("pacientes.gerenciar");
+  const podeVerFinanceiro = auth.sessao.capacidades.has("cobrancas.ler");
+  const [cobrancas, pagamentos, creditos] = podeVerFinanceiro
+    ? await Promise.all([
+        listarCobrancasDoPaciente(id),
+        listarPagamentosDoPaciente(id),
+        listarCreditosDisponiveis(id),
+      ])
+    : [[], [], []];
 
   return (
     <>
@@ -168,6 +180,14 @@ export default async function PacienteDetalhePage({
             </CardContent>
           ) : null}
         </Card>
+
+        {podeVerFinanceiro ? (
+          <SeccaoFinanceiro
+            cobrancas={cobrancas}
+            pagamentos={pagamentos}
+            creditos={creditos}
+          />
+        ) : null}
       </main>
     </>
   );
