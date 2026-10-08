@@ -72,21 +72,25 @@ Vínculo entre uma consulta e uma unidade do pacote. Somente a conclusão efetiv
 
 ## Financeiro
 
-### Charge
+### Charge (`cobrancas`) — implementado (TASK 005)
 
-Obrigação financeira associada a consulta avulsa ou pacote.
+Obrigação financeira criada automaticamente ao inserir consulta (trigger `trg_criar_cobranca_na_consulta`). Carrega `valor` snapshot do `preco_cobrado` da consulta. Status derivado via função `status_da_cobranca(id)`: `aberta`, `parcial`, `quitada`, `cancelada`. UNIQUE por `consulta_id` (1 consulta ↔ 1 cobrança). Cancelamento espelha-se via `cancelada_em`.
 
-### Payment
+### Payment (`pagamentos`) — implementado (TASK 005)
 
-Entrada efetivamente recebida por Pix ou cartão.
+Entrada financeira. Campos: `paciente_id`, `valor_total`, `meio` (`pix`|`cartao`), `recebido_em`, `observacao`, `status` (`ativo`|`estornado`). Registrada manualmente pela recepção. Pode ser antecipada, posterior ou simultânea à consulta.
 
-### PaymentAllocation
+### PaymentAllocation (`alocacoes_pagamento`) — implementado (TASK 005)
 
-Distribuição rastreável de um pagamento entre cobranças e bases de repasse.
+Vínculo N:M entre pagamentos e cobranças com `valor_alocado`. UNIQUE(pagamento_id, cobranca_id). Triggers garantem: soma(alocações do pagamento) ≤ valor_total; soma(alocações da cobrança) ≤ valor da cobrança; não aloca pagamento estornado nem cobrança cancelada.
 
-### Refund / Reversal
+### Refund (`estornos_pagamento`) — implementado (TASK 005)
 
-Reversão financeira sem apagamento do lançamento original.
+Reversão de pagamento. Append-only (`REVOKE UPDATE, DELETE`). UNIQUE por `pagamento_id`. Trigger ao inserir estorno marca pagamento como `estornado`.
+
+### FinancialAudit (`historico_mudancas_financeiro`) — implementado (TASK 005)
+
+Trilha append-only de criação de cobranças, pagamentos, alocações e estornos. Trigger `SECURITY DEFINER`. `REVOKE UPDATE, DELETE` para todos roles aplicacionais.
 
 ### PayoutAccrual
 
@@ -131,3 +135,6 @@ Ator, ação, entidade, instante, correlação e metadados minimizados.
 - Presença de turno não pode gerar dois repasses para a mesma alocação.
 - Fechamento não pode perder os itens e parâmetros usados no cálculo.
 - Registros financeiros e clínicos não são removidos para corrigir histórico; usam reversão ou nova versão.
+- Alocação de pagamento não excede valor_total do pagamento nem valor da cobrança (trigger).
+- Pagamento estornado não aceita novas alocações (trigger).
+- Edição de `preco_cobrado` da consulta é bloqueada se há alocação ativa (trigger).

@@ -47,6 +47,11 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 | `turnos.gerenciar` (TASK 003) | ✅ | — | — | ✅ |
 | `turnos.ler.todos` (TASK 003) | ✅ | — | ✅ | ✅ |
 | `turnos.ler.proprios` (TASK 003) | — | ✅ | — | — |
+| `cobrancas.ler` (TASK 005) | ✅ | — | ✅ | ✅ |
+| `cobrancas.gerenciar` (TASK 005) | ✅ | — | — | ✅ |
+| `pagamentos.ler` (TASK 005) | ✅ | — | ✅ | ✅ |
+| `pagamentos.gerenciar` (TASK 005) | ✅ | — | — | ✅ |
+| `pagamentos.estornar` (TASK 005) | ✅ | — | — | ✅ |
 
 **Nota de design**: a decisão original (TASK 002 inicial) restringia `admin_tecnico` a dados não-operacionais seguindo least-privilege. Em `2026-10-06` o responsável decidiu dar acesso total ao admin para operar o sistema sem precisar de usuário secundário. Trade-off: perda de minimização de dados; mitigação: `admin_tecnico` continua auditado em toda ação.
 
