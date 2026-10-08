@@ -86,8 +86,8 @@ export function Sidebar({ sessao }: { sessao: SessaoShell }) {
       )}
       aria-label="Navegação lateral"
     >
-      {/* Topo com logo (sempre centralizada na faixa de 72px) */}
-      <div className="flex h-[72px] shrink-0 items-center justify-start border-b border-border px-[14px]">
+      {/* Topo com logo (centralizada em qualquer estado) */}
+      <div className="flex h-[72px] shrink-0 items-center justify-center border-b border-border">
         <LogoMark size={44} />
       </div>
 
