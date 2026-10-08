@@ -16,10 +16,14 @@ import {
   listarHistoricoConsulta,
 } from "@/modules/scheduling/server/consulta-queries";
 import { listarFisioterapeutas } from "@/modules/therapists/server/fisioterapeuta-queries";
+import { buscarCobrancaDaConsulta } from "@/modules/billing/server/cobranca-queries";
+import { listarPagamentosDaCobranca } from "@/modules/billing/server/pagamento-queries";
+import { listarCreditosDisponiveis } from "@/modules/billing/server/credito-queries";
 import { formatarDataHora } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
 
 import { AcoesConsulta } from "./acoes-consulta";
+import { CardFinanceiro } from "./card-financeiro";
 import { HistoricoConsulta } from "./historico-consulta";
 
 export default async function ConsultaDetalhePage({
@@ -34,14 +38,27 @@ export default async function ConsultaDetalhePage({
   const consulta = await buscarConsultaPorId(id);
   if (!consulta) notFound();
 
-  const [historico, fisios] = await Promise.all([
+  const podeVerFinanceiro = sessao.capacidades.has("cobrancas.ler");
+
+  const [historico, fisios, cobranca, creditos] = await Promise.all([
     listarHistoricoConsulta(id),
     listarFisioterapeutas(),
+    podeVerFinanceiro ? buscarCobrancaDaConsulta(id) : Promise.resolve(null),
+    podeVerFinanceiro
+      ? listarCreditosDisponiveis(consulta.paciente_id)
+      : Promise.resolve([]),
   ]);
+
+  const pagamentos =
+    podeVerFinanceiro && cobranca?.id
+      ? await listarPagamentosDaCobranca(cobranca.id)
+      : [];
 
   const podeGerenciar = sessao.capacidades.has("consultas.gerenciar");
   const podeMudarStatusProprio =
     sessao.capacidades.has("consultas.atualizar.status.proprias");
+  const podeGerenciarFinanceiro = sessao.capacidades.has("pagamentos.gerenciar");
+  const podeEstornar = sessao.capacidades.has("pagamentos.estornar");
 
   return (
     <>
@@ -107,12 +124,34 @@ export default async function ConsultaDetalhePage({
             </CardContent>
           </Card>
 
-          <AcoesConsulta
-            consulta={consulta}
-            fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
-            podeGerenciar={podeGerenciar}
-            podeMudarStatusProprio={podeMudarStatusProprio}
-          />
+          <div className="space-y-4">
+            <AcoesConsulta
+              consulta={consulta}
+              fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
+              podeGerenciar={podeGerenciar}
+              podeMudarStatusProprio={podeMudarStatusProprio}
+            />
+            {cobranca?.id ? (
+              <CardFinanceiro
+                cobrancaId={cobranca.id}
+                pacienteId={consulta.paciente_id}
+                valor={Number(cobranca.valor)}
+                valorAlocado={Number(cobranca.valor_alocado)}
+                status={cobranca.status ?? "aberta"}
+                pagamentos={pagamentos.map((p) => ({
+                  id: p.id,
+                  valor_total: Number(p.valor_total),
+                  valor_alocado: p.valor_alocado,
+                  meio: p.meio,
+                  recebido_em: p.recebido_em,
+                  status: p.status,
+                }))}
+                creditos={creditos}
+                podeGerenciar={podeGerenciarFinanceiro}
+                podeEstornar={podeEstornar}
+              />
+            ) : null}
+          </div>
         </div>
 
         <HistoricoConsulta eventos={historico} />
