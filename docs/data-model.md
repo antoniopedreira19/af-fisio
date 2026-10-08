@@ -62,13 +62,15 @@ Trilha append-only de mudanças em consultas. Enum `tipo_mudanca_consulta`: `cri
 
 ## Pacotes
 
-### SessionPackage
+### SessionPackage (`pacotes_sessao`) — implementado (TASK 004)
 
-Contratação de sessões para um paciente e serviço, incluindo quantidade e valor negociado.
+Agrupador de N consultas para o mesmo paciente + serviço. Campos: `quantidade_total`, `preco_por_sessao` (snapshot do serviço no momento da criação), `fisioterapeuta_id` opcional (padrão para todas as sessões), `observacao`. Imutável após criação — nenhum UPDATE permitido via RLS; nunca deletado (ON DELETE RESTRICT). Vínculo com consultas via `consultas.pacote_id` (nullable). Triggers garantem: `vinculadas (status não terminal) ≤ quantidade_total`, `preco_cobrado = preco_por_sessao` no insert, bloqueio de edição de preço em consulta vinculada.
 
-### PackageSessionAllocation
+Status derivado via função pura `calcularStatusPacote` (TS, não SQL): `ativo` enquanto há vinculadas em andamento, `concluido` quando todas as `quantidade_total` sessões foram concluídas, `encerrado` quando todas vinculadas terminais sem completar o total.
 
-Vínculo entre uma consulta e uma unidade do pacote. Somente a conclusão efetiva consome a unidade.
+### PackageSessionAllocation — descontinuado
+
+A tabela separada foi descartada em favor de link direto via `consultas.pacote_id`. Consumo é derivado de `status = 'concluida'`; não há tabela de alocação explícita.
 
 ## Financeiro
 
@@ -138,3 +140,6 @@ Ator, ação, entidade, instante, correlação e metadados minimizados.
 - Alocação de pagamento não excede valor_total do pagamento nem valor da cobrança (trigger).
 - Pagamento estornado não aceita novas alocações (trigger).
 - Edição de `preco_cobrado` da consulta é bloqueada se há alocação ativa (trigger).
+- Preço de consulta vinculada a pacote vem do snapshot do pacote; não é editável (trigger).
+- Pacote nunca é editado nem deletado (imutabilidade garantida por RLS + ON DELETE RESTRICT).
+- Vinculadas em status não terminal nunca excedem `quantidade_total` do pacote (trigger).
