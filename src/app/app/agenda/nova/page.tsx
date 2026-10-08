@@ -9,6 +9,8 @@ import { listarFisioterapeutas } from "@/modules/therapists/server/fisioterapeut
 import { listarTurnosDaSemana } from "@/modules/schedule/server/turno-queries";
 
 import { FormularioNovaConsulta } from "./formulario-nova-consulta";
+import { FormularioPacote } from "./formulario-pacote";
+import { ToggleModoCriacao } from "./toggle-modo-criacao";
 
 export const metadata = { title: "Nova consulta — AF Fisio" };
 
@@ -20,12 +22,20 @@ function segundaDaSemanaAtual(): string {
   return d.toISOString().slice(0, 10);
 }
 
-export default async function NovaConsultaPage() {
+export default async function NovaConsultaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ modo?: string }>;
+}) {
   const auth = await autorizar("consultas.gerenciar");
   if (!auth.ok) {
     if (auth.motivo === "sem_sessao") redirect("/login");
     redirect("/app/sem-permissao");
   }
+
+  const params = await searchParams;
+  const modo = params.modo === "pacote" ? "pacote" : "avulsa";
+  const podeCriarPacote = auth.sessao.capacidades.has("pacotes.gerenciar");
 
   const semanaAtual = segundaDaSemanaAtual();
 
@@ -40,25 +50,47 @@ export default async function NovaConsultaPage() {
     <>
       <Topbar
         antes={<BotaoVoltar href="/app/agenda" rotulo="Voltar para a agenda" />}
-        titulo="Nova consulta"
-        descricao="Preencha os dados abaixo. O preço vem do serviço mas é editável."
+        titulo={modo === "pacote" ? "Novo pacote" : "Nova consulta"}
+        descricao="Preencha os dados abaixo."
+        acoes={podeCriarPacote ? <ToggleModoCriacao modoAtual={modo} /> : null}
       />
       <main className="mx-auto w-full max-w-3xl p-4 sm:p-6 lg:p-8">
-        <FormularioNovaConsulta
-          pacientes={pacientes.map((p) => ({ id: p.id, nome: p.nome_completo, telefone: p.telefone }))}
-          servicos={servicos.map((s) => ({
-            id: s.id,
-            nome: s.nome,
-            duracao: s.duracao_minutos,
-            preco: s.preco,
-          }))}
-          fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
-          turnosDaSemana={turnosDaSemana.map((t) => ({
-            fisio_id: t.fisioterapeuta_id,
-            data: t.data,
-            turno: t.turno,
-          }))}
-        />
+        {modo === "pacote" && podeCriarPacote ? (
+          <FormularioPacote
+            pacientes={pacientes.map((p) => ({
+              id: p.id,
+              nome: p.nome_completo,
+              telefone: p.telefone,
+            }))}
+            servicos={servicos.map((s) => ({
+              id: s.id,
+              nome: s.nome,
+              duracao: s.duracao_minutos,
+              preco: s.preco,
+            }))}
+            fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
+          />
+        ) : (
+          <FormularioNovaConsulta
+            pacientes={pacientes.map((p) => ({
+              id: p.id,
+              nome: p.nome_completo,
+              telefone: p.telefone,
+            }))}
+            servicos={servicos.map((s) => ({
+              id: s.id,
+              nome: s.nome,
+              duracao: s.duracao_minutos,
+              preco: s.preco,
+            }))}
+            fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
+            turnosDaSemana={turnosDaSemana.map((t) => ({
+              fisio_id: t.fisioterapeuta_id,
+              data: t.data,
+              turno: t.turno,
+            }))}
+          />
+        )}
       </main>
     </>
   );
