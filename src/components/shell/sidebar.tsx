@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, CalendarRange, LogOut, Stethoscope, Users, Wrench } from "lucide-react";
+import { CalendarDays, CalendarRange, DollarSign, LogOut, Stethoscope, Users, Wrench } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { sair } from "@/app/app/actions";
@@ -46,6 +46,12 @@ const ITENS = [
     href: "/app/fisioterapeutas",
     icon: Stethoscope,
     capacidades: ["fisioterapeutas.ler"],
+  },
+  {
+    label: "Financeiro",
+    href: "/app/financeiro",
+    icon: DollarSign,
+    capacidades: ["cobrancas.ler"],
   },
 ] as const;
 

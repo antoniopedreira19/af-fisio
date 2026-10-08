@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarDays,
   CalendarRange,
+  DollarSign,
   LogOut,
   Menu,
   Stethoscope,
@@ -57,6 +58,12 @@ const ITENS = [
     href: "/app/fisioterapeutas",
     icon: Stethoscope,
     capacidades: ["fisioterapeutas.ler"],
+  },
+  {
+    label: "Financeiro",
+    href: "/app/financeiro",
+    icon: DollarSign,
+    capacidades: ["cobrancas.ler"],
   },
 ] as const;
 
