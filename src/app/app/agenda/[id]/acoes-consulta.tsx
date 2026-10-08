@@ -43,6 +43,8 @@ import {
   TRANSICOES_VALIDAS,
 } from "@/modules/scheduling/domain/status-consulta";
 
+import { DialogCancelarComPagamento } from "./dialog-cancelar-com-pagamento";
+
 type ConsultaMinima = {
   id: string;
   atualizado_em: string;
@@ -50,6 +52,7 @@ type ConsultaMinima = {
   fisioterapeuta_id: string | null;
   inicio_em: string;
   modalidade_repasse: "turno" | "percentual" | null;
+  valor_pago?: number;
 };
 
 const ROTULO_STATUS: Record<string, string> = {
@@ -77,6 +80,7 @@ export function AcoesConsulta({
   const [dialogRemarcar, setDialogRemarcar] = useState(false);
   const [dialogAtribuir, setDialogAtribuir] = useState(false);
   const [dialogModalidade, setDialogModalidade] = useState(false);
+  const [dialogCancelarPago, setDialogCancelarPago] = useState(false);
 
   const podeAgir = podeGerenciar || podeMudarStatusProprio;
   const transicoes = TRANSICOES_VALIDAS[consulta.status] ?? [];
@@ -85,6 +89,14 @@ export function AcoesConsulta({
     : transicoes.filter((s) => s === "concluida" || s === "falta");
 
   function executarMudancaStatus(novo: StatusConsulta) {
+    if (
+      (novo === "cancelada" || novo === "falta") &&
+      (consulta.valor_pago ?? 0) > 0
+    ) {
+      setConfirmacaoStatus(null);
+      setDialogCancelarPago(true);
+      return;
+    }
     startTransition(async () => {
       const fd = new FormData();
       fd.set("id", consulta.id);
@@ -219,6 +231,14 @@ export function AcoesConsulta({
         open={dialogModalidade}
         onOpenChange={setDialogModalidade}
         consulta={consulta}
+        onDone={() => router.refresh()}
+      />
+      <DialogCancelarComPagamento
+        open={dialogCancelarPago}
+        onOpenChange={setDialogCancelarPago}
+        consultaId={consulta.id}
+        atualizadoEm={consulta.atualizado_em}
+        valorPago={consulta.valor_pago ?? 0}
         onDone={() => router.refresh()}
       />
     </>

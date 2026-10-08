@@ -126,7 +126,10 @@ export default async function ConsultaDetalhePage({
 
           <div className="space-y-4">
             <AcoesConsulta
-              consulta={consulta}
+              consulta={{
+                ...consulta,
+                valor_pago: cobranca ? Number(cobranca.valor_alocado) : 0,
+              }}
               fisios={fisios.map((f) => ({ id: f.id, nome: f.nome_completo }))}
               podeGerenciar={podeGerenciar}
               podeMudarStatusProprio={podeMudarStatusProprio}
