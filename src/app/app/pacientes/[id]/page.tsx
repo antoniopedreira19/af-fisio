@@ -23,7 +23,10 @@ import { formatarDataHora } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
 
 import { DialogArquivar } from "./dialog-arquivar";
+import { listarPacotesDoPaciente } from "@/modules/packages/server/pacote-queries";
+
 import { SeccaoFinanceiro } from "./seccao-financeiro";
+import { SeccaoPacotes } from "./seccao-pacotes";
 
 function formatarCpf(cpf: string | null): string {
   if (!cpf || cpf.length !== 11) return cpf ?? "—";
@@ -48,6 +51,8 @@ export default async function PacienteDetalhePage({
   const consultas = await listarConsultasDoPaciente(id, 20);
   const podeGerenciar = auth.sessao.capacidades.has("pacientes.gerenciar");
   const podeVerFinanceiro = auth.sessao.capacidades.has("cobrancas.ler");
+  const podePagarPacote = auth.sessao.capacidades.has("pagamentos.gerenciar");
+  const pacotes = await listarPacotesDoPaciente(id);
   const [cobrancas, pagamentos, creditos] = podeVerFinanceiro
     ? await Promise.all([
         listarCobrancasDoPaciente(id),
@@ -180,6 +185,8 @@ export default async function PacienteDetalhePage({
             </CardContent>
           ) : null}
         </Card>
+
+        <SeccaoPacotes pacotes={pacotes} pacienteId={id} podePagar={podePagarPacote} />
 
         {podeVerFinanceiro ? (
           <SeccaoFinanceiro
