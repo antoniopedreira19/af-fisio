@@ -7,7 +7,12 @@ export type CodigoErroAcao =
   | "conflito_agenda"
   | "estado_invalido"
   | "nao_encontrado"
-  | "erro_interno";
+  | "erro_interno"
+  | "saldo_insuficiente"
+  | "valor_excede_cobranca"
+  | "pagamento_estornado"
+  | "pagamento_ja_estornado"
+  | "cobranca_cancelada";
 
 export type ResultadoAcao<T> =
   | { ok: true; dados: T }
