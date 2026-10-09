@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress — fatia vertical de acesso implementada; aguarda validação funcional em navegador pelo responsável.
+Done — fatia vertical de acesso implementada e validada em uso pelo responsável nas TASKs seguintes (login real, admin_tecnico com acesso total, RLS exercitada em cada módulo).
 
 ## Objetivo
 

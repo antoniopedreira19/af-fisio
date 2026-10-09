@@ -72,9 +72,9 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Pacientes | C R U D | R* | R | — |
-| Fisioterapeutas (dados cadastrais) | C R U | R (próprio) U (próprio limitado) | R | — |
-| Serviços e preços | C R U D | R | R | — |
+| Pacientes | C R U D | R* | R | C R U D |
+| Fisioterapeutas (dados cadastrais) | C R U | R (próprio) U (próprio limitado) | R | C R U |
+| Serviços e preços | C R U D | R | R | C R U D |
 | Contratos de remuneração | R | R (próprio) | R | — |
 | Contratos de remuneração (criar/alterar) | — | — | A ? | — |
 
@@ -82,26 +82,26 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Escala diária e turnos | C R U D | R (própria) | R | — |
-| Confirmação de presença de turno | A | A (própria) | R | — |
-| Agenda — consultas | C R U D | R (próprias) U (próprias — status operacional) | R | — |
-| Atribuir fisioterapeuta a consulta | A | — | — | — |
-| Transição de status (confirmar, iniciar, concluir, cancelar, falta, remarcar) | A | A (próprias) | — | — |
+| Escala diária e turnos | C R U D | R (própria) | R | C R U D |
+| Confirmação de presença de turno | A | A (própria) | R | A |
+| Agenda — consultas | C R U D | R (próprias) U (próprias — status operacional) | R | C R U D |
+| Atribuir fisioterapeuta a consulta | A | — | — | A |
+| Transição de status (confirmar, iniciar, concluir, cancelar, falta, remarcar) | A | A (próprias) | — | A |
 
 ### Pacotes
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Pacotes (contratar, consultar saldo, encerrar) | C R U | R (relativos às próprias consultas) | R | — |
-| Alocação de sessão a consulta | A (derivado de conclusão) | — | — | — |
+| Pacotes (contratar, consultar saldo, encerrar) | C R U | R* (relativos às próprias consultas) | R | C R U |
+| Alocação de sessão a consulta | A (derivado de conclusão) | — | — | A |
 
 ### Financeiro
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Cobranças | C R U | — | R | — |
-| Pagamentos (registrar, estornar) | C R A | — | R | — |
-| Alocação de pagamento | A | — | R | — |
+| Cobranças | C R U | — | R | C R U |
+| Pagamentos (registrar, estornar) | C R A | — | R | C R A |
+| Alocação de pagamento | A | — | R | A |
 | Repasses (itens elegíveis) | R | R (próprios) | R | — |
 | Fechamento mensal de repasses | — | R (próprio) | A | — |
 | Ajustes de repasse pós-fechamento | — | — | A | — |

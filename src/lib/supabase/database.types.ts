@@ -831,6 +831,37 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      criar_pacote_com_sessoes: {
+        Args: {
+          p_criado_por: string
+          p_fisioterapeuta_id: string
+          p_observacao: string
+          p_paciente_id: string
+          p_preco_por_sessao: number
+          p_quantidade_total: number
+          p_servico_id: string
+          p_sessoes: Json
+        }
+        Returns: {
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          fisioterapeuta_id: string | null
+          id: string
+          observacao: string | null
+          paciente_id: string
+          preco_por_sessao: number
+          quantidade_total: number
+          servico_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pacotes_sessao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       fisioterapeuta_do_usuario_atual: { Args: never; Returns: string }
       status_da_cobranca: {
         Args: { p_cobranca_id: string }

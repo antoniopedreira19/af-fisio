@@ -20,7 +20,8 @@ Entregue na TASK 004.
 - Trigger `aplicar_preco_pacote` força `preco_cobrado` = `preco_por_sessao` no insert, independente do valor enviado pela action.
 - Trigger `bloquear_edicao_preco_pacote` impede update de `preco_cobrado` em consulta vinculada.
 - Pacote imutável (RLS UPDATE negado) e indeletável (RLS DELETE negado + ON DELETE RESTRICT).
-- Rollback transacional na criação: se qualquer uma das N consultas falha (ex: conflito EXCLUDE), o pacote é removido.
+- Criação verdadeiramente atômica via RPC `criar_pacote_com_sessoes` (PL/pgSQL): pacote + N consultas numa única transação PG; falha em qualquer sessão causa rollback automático de todo o conjunto.
+- RLS do fisio em pacotes: só vê pacotes com consulta atribuída a ele (via `fisioterapeuta_do_usuario_atual()`). Não vê pacotes de outros fisios.
 
 ## Limitações herdadas para outras TASKs
 

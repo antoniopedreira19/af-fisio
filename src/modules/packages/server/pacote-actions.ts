@@ -79,27 +79,46 @@ export async function criarPacote(
 
   const supabase = await createSupabaseServerClient();
 
+  const sessoesPayload = dados.sessoes.map((s) => {
+    const inicioIso = toIsoFromLocal(s.inicio_local);
+    const fimIso = calcularFim(
+      new Date(inicioIso),
+      servico.duracao_minutos,
+    ).toISOString();
+    return { inicio_em: inicioIso, fim_em: fimIso };
+  });
+
   return verificarEguardarIdempotencia<ResultadoAcao<Pacote>>(
     dados.idempotency_key,
     auth.sessao.usuarioId,
     async () => {
-      const { data: pacote, error: errPac } = await supabase
-        .from("pacotes_sessao")
-        .insert({
-          paciente_id: dados.paciente_id,
-          servico_id: dados.servico_id,
-          fisioterapeuta_id: dados.fisioterapeuta_id ?? null,
-          quantidade_total: dados.quantidade_total,
-          preco_por_sessao: servico.preco,
-          observacao: dados.observacao ?? null,
-          criado_por: auth.sessao.usuarioId,
-          atualizado_por: auth.sessao.usuarioId,
-        })
-        .select()
-        .single();
+      const { data: pacote, error } = await supabase.rpc("criar_pacote_com_sessoes", {
+        p_paciente_id: dados.paciente_id,
+        p_servico_id: dados.servico_id,
+        p_fisioterapeuta_id: dados.fisioterapeuta_id ?? (null as unknown as string),
+        p_quantidade_total: dados.quantidade_total,
+        p_preco_por_sessao: servico.preco,
+        p_observacao: dados.observacao ?? (null as unknown as string),
+        p_sessoes: sessoesPayload as unknown as never,
+        p_criado_por: auth.sessao.usuarioId,
+      });
 
-      if (errPac || !pacote) {
-        console.error(`[req_id=${requestId}] criarPacote insert pacote`, errPac);
+      if (error) {
+        if (error.code === "23P01") {
+          return erro<Pacote>(
+            "conflito_agenda",
+            "Uma das sessões conflita com outra consulta do fisioterapeuta. Ajuste e tente de novo.",
+            requestId,
+          );
+        }
+        if (error.message?.includes("pacote_esgotado")) {
+          return erro<Pacote>(
+            "estado_invalido",
+            "O pacote não comporta todas as sessões informadas.",
+            requestId,
+          );
+        }
+        console.error(`[req_id=${requestId}] criarPacote RPC`, error);
         return erro<Pacote>(
           "erro_interno",
           `Erro ao criar pacote. Código: ${requestId}.`,
@@ -107,59 +126,9 @@ export async function criarPacote(
         );
       }
 
-      const linhasConsultas = dados.sessoes.map((s) => {
-        const inicioIso = toIsoFromLocal(s.inicio_local);
-        const fimIso = calcularFim(
-          new Date(inicioIso),
-          servico.duracao_minutos,
-        ).toISOString();
-        return {
-          paciente_id: dados.paciente_id,
-          servico_id: dados.servico_id,
-          fisioterapeuta_id: dados.fisioterapeuta_id ?? null,
-          inicio_em: inicioIso,
-          fim_em: fimIso,
-          preco_cobrado: servico.preco, // trigger força = pacote.preco_por_sessao
-          pacote_id: pacote.id,
-          criado_por: auth.sessao.usuarioId,
-          atualizado_por: auth.sessao.usuarioId,
-        };
-      });
-
-      const { error: errCons } = await supabase
-        .from("consultas")
-        .insert(linhasConsultas);
-
-      if (errCons) {
-        // Rollback manual: remove o pacote. As consultas que porventura entraram
-        // já voltaram sozinhas pelo array insert (Postgres aborta no primeiro erro).
-        await supabase.from("pacotes_sessao").delete().eq("id", pacote.id);
-
-        if (errCons.code === "23P01") {
-          return erro<Pacote>(
-            "conflito_agenda",
-            "Uma das sessões conflita com outra consulta do fisioterapeuta. Ajuste e tente de novo.",
-            requestId,
-          );
-        }
-        if (errCons.message?.includes("pacote_esgotado")) {
-          return erro<Pacote>(
-            "estado_invalido",
-            "O pacote não comporta todas as sessões informadas.",
-            requestId,
-          );
-        }
-        console.error(`[req_id=${requestId}] criarPacote insert consultas`, errCons);
-        return erro<Pacote>(
-          "erro_interno",
-          `Erro ao criar sessões. Código: ${requestId}.`,
-          requestId,
-        );
-      }
-
       revalidatePath("/app/agenda");
       revalidatePath(`/app/pacientes/${dados.paciente_id}`);
-      return { ok: true as const, dados: pacote };
+      return { ok: true as const, dados: pacote as unknown as Pacote };
     },
   );
 }

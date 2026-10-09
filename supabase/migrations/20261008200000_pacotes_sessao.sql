@@ -138,6 +138,8 @@ revoke execute on function public.trg_bloquear_edicao_preco_pacote() from anon, 
 -- =========================================================
 alter table public.pacotes_sessao enable row level security;
 
+-- Policy inicial substituída em 20261009100000_pacotes_fix_rls_e_rpc_transacional.sql
+-- para restringir fisio a pacotes com consulta vinculada ao próprio fisioterapeuta.
 create policy pacotes_select on public.pacotes_sessao for select
   using (
     public.tem_papel('recepcao')
