@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Pencil } from "lucide-react";
+import { Pencil, Stethoscope } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,8 @@ import { formatarMoeda } from "@/lib/money";
 
 import { DialogArquivar } from "./dialog-arquivar";
 import { listarPacotesDoPaciente } from "@/modules/packages/server/pacote-queries";
+import { temAcessoAoProntuario } from "@/modules/clinical/domain/acesso-prontuario";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { SeccaoFinanceiro } from "./seccao-financeiro";
 import { SeccaoPacotes } from "./seccao-pacotes";
@@ -48,8 +50,22 @@ export default async function PacienteDetalhePage({
   const paciente = await buscarPacientePorId(id);
   if (!paciente) notFound();
 
-  const consultas = await listarConsultasDoPaciente(id, 20);
+  const consultas = await listarConsultasDoPaciente(id, 500);
   const podeGerenciar = auth.sessao.capacidades.has("pacientes.gerenciar");
+
+  const supabase = await createSupabaseServerClient();
+  const { data: fisio } = await supabase
+    .from("fisioterapeutas")
+    .select("id")
+    .eq("user_id", auth.sessao.usuarioId)
+    .maybeSingle();
+  const podeVerProntuario = temAcessoAoProntuario({
+    papeis: [...auth.sessao.papeis],
+    fisioId: fisio?.id ?? null,
+    consultasDoPaciente: consultas.map((c) => ({
+      fisioterapeuta_id: c.fisioterapeuta_id,
+    })),
+  });
   const podeVerFinanceiro = auth.sessao.capacidades.has("cobrancas.ler");
   const podePagarPacote = auth.sessao.capacidades.has("pagamentos.gerenciar");
   const pacotes = await listarPacotesDoPaciente(id);
@@ -68,16 +84,25 @@ export default async function PacienteDetalhePage({
         titulo={paciente.nome_completo}
         descricao={paciente.ativo ? "Paciente ativo" : "Paciente arquivado"}
         acoes={
-          podeGerenciar ? (
-            <>
+          <>
+            {podeVerProntuario ? (
               <Button asChild variant="outline">
-                <Link href={`/app/pacientes/${paciente.id}/editar`}>
-                  <Pencil className="size-4" /> Editar
+                <Link href={`/app/pacientes/${paciente.id}/prontuario`}>
+                  <Stethoscope className="size-4" /> Prontuário
                 </Link>
               </Button>
-              <DialogArquivar paciente={paciente} />
-            </>
-          ) : null
+            ) : null}
+            {podeGerenciar ? (
+              <>
+                <Button asChild variant="outline">
+                  <Link href={`/app/pacientes/${paciente.id}/editar`}>
+                    <Pencil className="size-4" /> Editar
+                  </Link>
+                </Button>
+                <DialogArquivar paciente={paciente} />
+              </>
+            ) : null}
+          </>
         }
       />
       <main className="mx-auto w-full max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
