@@ -104,13 +104,17 @@ Fechamento mensal por profissional, com totais, itens e estado.
 
 ## Clínico e fiscal
 
-### MedicalRecord
+### MedicalRecord (`prontuarios`) — implementado (TASK 006)
 
-Prontuário longitudinal do paciente.
+Prontuário longitudinal do paciente. 1:1 paciente_id (UNIQUE). Corpo em Markdown texto livre (max 50.000 chars). Nasce automaticamente vazio ao inserir paciente (trigger `criar_prontuario_na_insercao_paciente`). Imutável no sentido "nunca deletado" (ON DELETE RESTRICT + RLS DELETE negada). Edição livre com histórico append-only em `historico_mudancas_prontuario`.
 
-### ClinicalNote
+### ClinicalNote (`evolucoes`) — implementado (TASK 006)
 
-Registro clínico vinculado à consulta e ao fisioterapeuta autor.
+Evolução por consulta concluída. 1:1 consulta_id (UNIQUE). Nasce automaticamente vazia quando consulta vira `concluida` (trigger idempotente). Soft-delete via `removido_em` + motivo. Edição livre pelo autor (ou gestor/admin) com histórico append-only (`historico_mudancas_evolucao` com `acao` = editou/removeu/restaurou).
+
+### MedicalReadAudit (`eventos_leitura_prontuario`) — implementado (TASK 006)
+
+Trilha LGPD de leitura. Toda server query de leitura do prontuário insere row (`prontuario_id`, `leitor_id`, `lido_em`). Append-only (REVOKE UPDATE, DELETE). Preparação pra TASK futura "relatório LGPD de acesso".
 
 ### InvoiceRecord
 
@@ -143,3 +147,6 @@ Ator, ação, entidade, instante, correlação e metadados minimizados.
 - Preço de consulta vinculada a pacote vem do snapshot do pacote; não é editável (trigger).
 - Pacote nunca é editado nem deletado (imutabilidade garantida por RLS + ON DELETE RESTRICT).
 - Vinculadas em status não terminal nunca excedem `quantidade_total` do pacote (trigger).
+- Prontuário e evolução nunca são deletados; soft-delete e histórico garantem rastreabilidade clínica.
+- Edição de prontuário/evolução sempre carimba corpo anterior em histórico append-only.
+- Fisioterapeuta só acessa prontuário de paciente com quem tem/teve consulta.
