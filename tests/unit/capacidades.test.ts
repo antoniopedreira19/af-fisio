@@ -54,7 +54,7 @@ describe("mapa de capacidades", () => {
     it.each([
       ["pacientes.gerenciar", "recepcao", true],
       ["pacientes.gerenciar", "fisioterapeuta", false],
-      ["pacientes.gerenciar", "gestor", false],
+      ["pacientes.gerenciar", "gestor", true],
       ["pacientes.gerenciar", "admin_tecnico", true],
       ["pacientes.ler", "recepcao", true],
       ["pacientes.ler", "fisioterapeuta", true],
@@ -62,11 +62,11 @@ describe("mapa de capacidades", () => {
       ["pacientes.ler", "admin_tecnico", true],
       ["servicos.gerenciar", "recepcao", true],
       ["servicos.ler", "admin_tecnico", true],
-      ["fisioterapeutas.gerenciar", "gestor", false],
+      ["fisioterapeutas.gerenciar", "gestor", true],
       ["fisioterapeutas.ler", "admin_tecnico", true],
       ["consultas.gerenciar", "recepcao", true],
       ["consultas.gerenciar", "fisioterapeuta", false],
-      ["consultas.gerenciar", "gestor", false],
+      ["consultas.gerenciar", "gestor", true],
       ["consultas.ler.todas", "recepcao", true],
       ["consultas.ler.todas", "gestor", true],
       ["consultas.ler.todas", "fisioterapeuta", false],
@@ -78,9 +78,9 @@ describe("mapa de capacidades", () => {
       expect(temCapacidade([papel], capacidade)).toBe(esperado);
     });
 
-    it("gestor so pode LER consultas, nunca gerenciar", () => {
+    it("gestor = sócio, pode gerenciar consultas (ADR-0010)", () => {
       expect(temCapacidade(["gestor"], "consultas.ler.todas")).toBe(true);
-      expect(temCapacidade(["gestor"], "consultas.gerenciar")).toBe(false);
+      expect(temCapacidade(["gestor"], "consultas.gerenciar")).toBe(true);
     });
 
     it("admin_tecnico tem acesso a tudo (full admin)", () => {
@@ -102,7 +102,7 @@ describe("mapa de capacidades", () => {
       ["turnos.gerenciar", "recepcao", true],
       ["turnos.gerenciar", "admin_tecnico", true],
       ["turnos.gerenciar", "fisioterapeuta", false],
-      ["turnos.gerenciar", "gestor", false],
+      ["turnos.gerenciar", "gestor", true],
       ["turnos.ler.todos", "recepcao", true],
       ["turnos.ler.todos", "gestor", true],
       ["turnos.ler.todos", "admin_tecnico", true],
@@ -118,10 +118,26 @@ describe("mapa de capacidades", () => {
     it.each([
       ["pacotes.gerenciar", "recepcao", true],
       ["pacotes.gerenciar", "admin_tecnico", true],
-      ["pacotes.gerenciar", "gestor", false],
+      ["pacotes.gerenciar", "gestor", true],
       ["pacotes.gerenciar", "fisioterapeuta", false],
     ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
       expect(temCapacidade([papel], capacidade)).toBe(esperado);
+    });
+  });
+
+  describe("gestor = sócio com acesso total (ADR-0010)", () => {
+    it.each([
+      "pacientes.gerenciar",
+      "servicos.gerenciar",
+      "fisioterapeutas.gerenciar",
+      "consultas.gerenciar",
+      "turnos.gerenciar",
+      "cobrancas.gerenciar",
+      "pagamentos.gerenciar",
+      "pagamentos.estornar",
+      "pacotes.gerenciar",
+    ] as const)("gestor tem %s", (capacidade) => {
+      expect(temCapacidade(["gestor"], capacidade)).toBe(true);
     });
   });
 
@@ -133,7 +149,7 @@ describe("mapa de capacidades", () => {
       ["cobrancas.ler", "fisioterapeuta", false],
       ["cobrancas.gerenciar", "recepcao", true],
       ["cobrancas.gerenciar", "admin_tecnico", true],
-      ["cobrancas.gerenciar", "gestor", false],
+      ["cobrancas.gerenciar", "gestor", true],
       ["cobrancas.gerenciar", "fisioterapeuta", false],
       ["pagamentos.ler", "recepcao", true],
       ["pagamentos.ler", "gestor", true],
@@ -141,11 +157,11 @@ describe("mapa de capacidades", () => {
       ["pagamentos.ler", "fisioterapeuta", false],
       ["pagamentos.gerenciar", "recepcao", true],
       ["pagamentos.gerenciar", "admin_tecnico", true],
-      ["pagamentos.gerenciar", "gestor", false],
+      ["pagamentos.gerenciar", "gestor", true],
       ["pagamentos.gerenciar", "fisioterapeuta", false],
       ["pagamentos.estornar", "recepcao", true],
       ["pagamentos.estornar", "admin_tecnico", true],
-      ["pagamentos.estornar", "gestor", false],
+      ["pagamentos.estornar", "gestor", true],
       ["pagamentos.estornar", "fisioterapeuta", false],
     ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
       expect(temCapacidade([papel], capacidade)).toBe(esperado);

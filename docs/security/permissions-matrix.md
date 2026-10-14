@@ -8,8 +8,8 @@ Esta matriz é a fonte única de verdade das capacidades concedidas a cada papel
 | --- | --- | --- |
 | `recepcao` | Recepção | Secretária. Administra pacientes, agenda, escala, cobranças e pagamentos. Não possui acesso clínico irrestrito. |
 | `fisioterapeuta` | Fisioterapeuta | Visualiza sua agenda, atende consultas e registra evoluções apenas em prontuários autorizados. |
-| `gestor` | Gestor | Consulta operação, recebimentos, repasses, fechamentos e relatórios gerenciais. Sem edição operacional. |
-| `admin_tecnico` | Administrador técnico | Gerencia usuários, papéis e configurações sensíveis. Sem acesso a dados clínicos por padrão. |
+| `gestor` | Gestor | **Sócio/dono da clínica (ADR-0010).** Acesso total operacional (equivalente a recepção) + leitura clínica irrestrita de todos os prontuários. Quando o sócio também atende, adiciona-se registro em `fisioterapeutas` com `user_id`. |
+| `admin_tecnico` | Administrador técnico | Gerencia usuários, papéis e configurações sensíveis. Também possui acesso operacional total (TASK 002) e clínico irrestrito. |
 
 Os códigos acima são as chaves canônicas usadas em banco, código, logs e políticas RLS. Nomes de tabelas e colunas seguem o mesmo padrão: PT-BR, snake_case, sem acentos nem cedilha, para evitar quoting em toda query.
 
@@ -34,27 +34,29 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| `pacientes.gerenciar` | ✅ | — | — | ✅ |
+| `pacientes.gerenciar` | ✅ | — | ✅ | ✅ |
 | `pacientes.ler` | ✅ | ✅ | ✅ | ✅ |
-| `servicos.gerenciar` | ✅ | — | — | ✅ |
+| `servicos.gerenciar` | ✅ | — | ✅ | ✅ |
 | `servicos.ler` | ✅ | ✅ | ✅ | ✅ |
-| `fisioterapeutas.gerenciar` | ✅ | — | — | ✅ |
+| `fisioterapeutas.gerenciar` | ✅ | — | ✅ | ✅ |
 | `fisioterapeutas.ler` | ✅ | ✅ | ✅ | ✅ |
-| `consultas.gerenciar` | ✅ | — | — | ✅ |
+| `consultas.gerenciar` | ✅ | — | ✅ | ✅ |
 | `consultas.ler.todas` | ✅ | — | ✅ | ✅ |
 | `consultas.ler.proprias` | — | ✅ | — | — |
 | `consultas.atualizar.status.proprias` | — | ✅ | — | — |
-| `turnos.gerenciar` (TASK 003) | ✅ | — | — | ✅ |
+| `turnos.gerenciar` (TASK 003) | ✅ | — | ✅ | ✅ |
 | `turnos.ler.todos` (TASK 003) | ✅ | — | ✅ | ✅ |
 | `turnos.ler.proprios` (TASK 003) | — | ✅ | — | — |
 | `cobrancas.ler` (TASK 005) | ✅ | — | ✅ | ✅ |
-| `cobrancas.gerenciar` (TASK 005) | ✅ | — | — | ✅ |
+| `cobrancas.gerenciar` (TASK 005) | ✅ | — | ✅ | ✅ |
 | `pagamentos.ler` (TASK 005) | ✅ | — | ✅ | ✅ |
-| `pagamentos.gerenciar` (TASK 005) | ✅ | — | — | ✅ |
-| `pagamentos.estornar` (TASK 005) | ✅ | — | — | ✅ |
-| `pacotes.gerenciar` (TASK 004) | ✅ | — | — | ✅ |
+| `pagamentos.gerenciar` (TASK 005) | ✅ | — | ✅ | ✅ |
+| `pagamentos.estornar` (TASK 005) | ✅ | — | ✅ | ✅ |
+| `pacotes.gerenciar` (TASK 004) | ✅ | — | ✅ | ✅ |
 
-**Nota de design**: a decisão original (TASK 002 inicial) restringia `admin_tecnico` a dados não-operacionais seguindo least-privilege. Em `2026-10-06` o responsável decidiu dar acesso total ao admin para operar o sistema sem precisar de usuário secundário. Trade-off: perda de minimização de dados; mitigação: `admin_tecnico` continua auditado em toda ação.
+**Nota de design**:
+- A decisão original (TASK 002 inicial) restringia `admin_tecnico` a dados não-operacionais seguindo least-privilege. Em `2026-10-06` o responsável decidiu dar acesso total ao admin para operar o sistema sem precisar de usuário secundário. Trade-off: perda de minimização de dados; mitigação: `admin_tecnico` continua auditado em toda ação.
+- Em `2026-10-09` (ADR-0010) o papel `gestor` foi repropósito de "leitor administrativo" para "sócio da clínica com acesso total" — operação completa + leitura clínica irrestrita de prontuários. Trade-off: concentra acesso num só papel; mitigação: continua auditado; recepção segue sem acesso clínico.
 
 ## Matriz
 
@@ -72,9 +74,9 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Pacientes | C R U D | R* | R | C R U D |
-| Fisioterapeutas (dados cadastrais) | C R U | R (próprio) U (próprio limitado) | R | C R U |
-| Serviços e preços | C R U D | R | R | C R U D |
+| Pacientes | C R U D | R* | C R U D | C R U D |
+| Fisioterapeutas (dados cadastrais) | C R U | R (próprio) U (próprio limitado) | C R U | C R U |
+| Serviços e preços | C R U D | R | C R U D | C R U D |
 | Contratos de remuneração | R | R (próprio) | R | — |
 | Contratos de remuneração (criar/alterar) | — | — | A ? | — |
 
@@ -82,26 +84,26 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Escala diária e turnos | C R U D | R (própria) | R | C R U D |
-| Confirmação de presença de turno | A | A (própria) | R | A |
-| Agenda — consultas | C R U D | R (próprias) U (próprias — status operacional) | R | C R U D |
-| Atribuir fisioterapeuta a consulta | A | — | — | A |
-| Transição de status (confirmar, iniciar, concluir, cancelar, falta, remarcar) | A | A (próprias) | — | A |
+| Escala diária e turnos | C R U D | R (própria) | C R U D | C R U D |
+| Confirmação de presença de turno | A | A (própria) | A | A |
+| Agenda — consultas | C R U D | R (próprias) U (próprias — status operacional) | C R U D | C R U D |
+| Atribuir fisioterapeuta a consulta | A | — | A | A |
+| Transição de status (confirmar, iniciar, concluir, cancelar, falta, remarcar) | A | A (próprias) | A | A |
 
 ### Pacotes
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Pacotes (contratar, consultar saldo, encerrar) | C R U | R* (relativos às próprias consultas) | R | C R U |
-| Alocação de sessão a consulta | A (derivado de conclusão) | — | — | A |
+| Pacotes (contratar, consultar saldo, encerrar) | C R U | R* (relativos às próprias consultas) | C R U | C R U |
+| Alocação de sessão a consulta | A (derivado de conclusão) | — | A | A |
 
 ### Financeiro
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Cobranças | C R U | — | R | C R U |
-| Pagamentos (registrar, estornar) | C R A | — | R | C R A |
-| Alocação de pagamento | A | — | R | A |
+| Cobranças | C R U | — | C R U | C R U |
+| Pagamentos (registrar, estornar) | C R A | — | C R A | C R A |
+| Alocação de pagamento | A | — | A | A |
 | Repasses (itens elegíveis) | R | R (próprios) | R | — |
 | Fechamento mensal de repasses | — | R (próprio) | A | — |
 | Ajustes de repasse pós-fechamento | — | — | A | — |
@@ -110,17 +112,17 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Prontuário — leitura | — | R* (autorizados) | — | — |
+| Prontuário — leitura | — | R* (autorizados) | R (todos — ADR-0010) | R (todos) |
 | Evoluções — criar | — | C (próprias consultas) | — | — |
 | Evoluções — alterar | — | U (próprias, com rastro) | — | — |
-| Autorização de vínculo paciente ↔ fisioterapeuta | A ? | — | — | — |
+| Autorização de vínculo paciente ↔ fisioterapeuta | A ? | — | A | A |
 
 ### Fiscal e reembolso
 
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
-| Registro de nota fiscal (número, data, valor, anexo) | C R U | — | R | — |
-| Relatório para reembolso do paciente | A | — | R | — |
+| Registro de nota fiscal (número, data, valor, anexo) | C R U | — | C R U | C R U |
+| Relatório para reembolso do paciente | A | — | A | A |
 
 ### Auditoria
 
