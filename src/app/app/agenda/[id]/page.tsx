@@ -19,11 +19,14 @@ import { listarFisioterapeutas } from "@/modules/therapists/server/fisioterapeut
 import { buscarCobrancaDaConsulta } from "@/modules/billing/server/cobranca-queries";
 import { listarPagamentosDaCobranca } from "@/modules/billing/server/pagamento-queries";
 import { listarCreditosDisponiveis } from "@/modules/billing/server/credito-queries";
+import { buscarEvolucaoDaConsulta } from "@/modules/clinical/server/evolucao-queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatarDataHora } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
 
 import { AcoesConsulta } from "./acoes-consulta";
 import { CardFinanceiro } from "./card-financeiro";
+import { CardEvolucao } from "./card-evolucao";
 import { HistoricoConsulta } from "./historico-consulta";
 
 export default async function ConsultaDetalhePage({
@@ -59,6 +62,25 @@ export default async function ConsultaDetalhePage({
     sessao.capacidades.has("consultas.atualizar.status.proprias");
   const podeGerenciarFinanceiro = sessao.capacidades.has("pagamentos.gerenciar");
   const podeEstornar = sessao.capacidades.has("pagamentos.estornar");
+
+  const evolucao =
+    consulta.status === "concluida" ? await buscarEvolucaoDaConsulta(id) : null;
+
+  let minhaFisioId: string | null = null;
+  if (evolucao) {
+    const supabase = await createSupabaseServerClient();
+    const { data } = await supabase
+      .from("fisioterapeutas")
+      .select("id")
+      .eq("user_id", sessao.usuarioId)
+      .maybeSingle();
+    minhaFisioId = data?.id ?? null;
+  }
+
+  const podeEditarEvolucao =
+    sessao.capacidades.has("evolucoes.gerenciar.todas") ||
+    (sessao.capacidades.has("evolucoes.gerenciar.proprias") &&
+      evolucao?.autor_id === minhaFisioId);
 
   return (
     <>
@@ -152,6 +174,19 @@ export default async function ConsultaDetalhePage({
                 creditos={creditos}
                 podeGerenciar={podeGerenciarFinanceiro}
                 podeEstornar={podeEstornar}
+              />
+            ) : null}
+            {evolucao ? (
+              <CardEvolucao
+                evolucao={{
+                  id: evolucao.id,
+                  corpo: evolucao.corpo,
+                  atualizado_em: evolucao.atualizado_em,
+                  removido_em: evolucao.removido_em,
+                  motivo_remocao: evolucao.motivo_remocao,
+                  autor_id: evolucao.autor_id,
+                }}
+                podeEditar={podeEditarEvolucao}
               />
             ) : null}
           </div>
