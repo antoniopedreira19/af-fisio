@@ -125,6 +125,30 @@ describe("mapa de capacidades", () => {
     });
   });
 
+  describe("capacidades do prontuário clínico (TASK 006)", () => {
+    it.each([
+      ["prontuarios.ler.vinculados", "fisioterapeuta", true],
+      ["prontuarios.ler.vinculados", "recepcao", false],
+      ["prontuarios.ler.vinculados", "gestor", false],
+      ["prontuarios.ler.vinculados", "admin_tecnico", false],
+      ["prontuarios.ler.todos", "gestor", true],
+      ["prontuarios.ler.todos", "admin_tecnico", true],
+      ["prontuarios.ler.todos", "fisioterapeuta", false],
+      ["prontuarios.ler.todos", "recepcao", false],
+      ["prontuarios.editar.vinculados", "fisioterapeuta", true],
+      ["prontuarios.editar.vinculados", "recepcao", false],
+      ["prontuarios.editar.todos", "gestor", true],
+      ["prontuarios.editar.todos", "admin_tecnico", true],
+      ["evolucoes.gerenciar.proprias", "fisioterapeuta", true],
+      ["evolucoes.gerenciar.proprias", "recepcao", false],
+      ["evolucoes.gerenciar.todas", "gestor", true],
+      ["evolucoes.gerenciar.todas", "admin_tecnico", true],
+      ["evolucoes.gerenciar.todas", "fisioterapeuta", false],
+    ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
+      expect(temCapacidade([papel], capacidade)).toBe(esperado);
+    });
+  });
+
   describe("gestor = sócio com acesso total (ADR-0010)", () => {
     it.each([
       "pacientes.gerenciar",

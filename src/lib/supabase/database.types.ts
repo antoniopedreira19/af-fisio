@@ -10,8 +10,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
@@ -265,6 +263,86 @@ export type Database = {
         }
         Relationships: []
       }
+      eventos_leitura_prontuario: {
+        Row: {
+          id: string
+          leitor_id: string | null
+          lido_em: string
+          prontuario_id: string
+        }
+        Insert: {
+          id?: string
+          leitor_id?: string | null
+          lido_em?: string
+          prontuario_id: string
+        }
+        Update: {
+          id?: string
+          leitor_id?: string | null
+          lido_em?: string
+          prontuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eventos_leitura_prontuario_prontuario_id_fkey"
+            columns: ["prontuario_id"]
+            isOneToOne: false
+            referencedRelation: "prontuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evolucoes: {
+        Row: {
+          atualizado_em: string
+          autor_id: string | null
+          consulta_id: string
+          corpo: string
+          criado_em: string
+          id: string
+          motivo_remocao: string | null
+          removido_em: string | null
+          removido_por: string | null
+        }
+        Insert: {
+          atualizado_em?: string
+          autor_id?: string | null
+          consulta_id: string
+          corpo?: string
+          criado_em?: string
+          id?: string
+          motivo_remocao?: string | null
+          removido_em?: string | null
+          removido_por?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          autor_id?: string | null
+          consulta_id?: string
+          corpo?: string
+          criado_em?: string
+          id?: string
+          motivo_remocao?: string | null
+          removido_em?: string | null
+          removido_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evolucoes_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "fisioterapeutas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evolucoes_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: true
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fisioterapeutas: {
         Row: {
           ativo: boolean
@@ -376,6 +454,41 @@ export type Database = {
           },
         ]
       }
+      historico_mudancas_evolucao: {
+        Row: {
+          acao: string
+          alterado_em: string
+          autor_id: string | null
+          corpo_anterior: string | null
+          evolucao_id: string
+          id: string
+        }
+        Insert: {
+          acao: string
+          alterado_em?: string
+          autor_id?: string | null
+          corpo_anterior?: string | null
+          evolucao_id: string
+          id?: string
+        }
+        Update: {
+          acao?: string
+          alterado_em?: string
+          autor_id?: string | null
+          corpo_anterior?: string | null
+          evolucao_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historico_mudancas_evolucao_evolucao_id_fkey"
+            columns: ["evolucao_id"]
+            isOneToOne: false
+            referencedRelation: "evolucoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       historico_mudancas_financeiro: {
         Row: {
           ator_id: string | null
@@ -405,6 +518,38 @@ export type Database = {
           tipo_mudanca?: string
         }
         Relationships: []
+      }
+      historico_mudancas_prontuario: {
+        Row: {
+          alterado_em: string
+          autor_id: string | null
+          corpo_anterior: string
+          id: string
+          prontuario_id: string
+        }
+        Insert: {
+          alterado_em?: string
+          autor_id?: string | null
+          corpo_anterior: string
+          id?: string
+          prontuario_id: string
+        }
+        Update: {
+          alterado_em?: string
+          autor_id?: string | null
+          corpo_anterior?: string
+          id?: string
+          prontuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historico_mudancas_prontuario_prontuario_id_fkey"
+            columns: ["prontuario_id"]
+            isOneToOne: false
+            referencedRelation: "prontuarios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       historico_mudancas_turno: {
         Row: {
@@ -632,6 +777,41 @@ export type Database = {
             foreignKeyName: "pagamentos_paciente_id_fkey"
             columns: ["paciente_id"]
             isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prontuarios: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          corpo: string
+          criado_em: string
+          id: string
+          paciente_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          corpo?: string
+          criado_em?: string
+          id?: string
+          paciente_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          corpo?: string
+          criado_em?: string
+          id?: string
+          paciente_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prontuarios_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: true
             referencedRelation: "pacientes"
             referencedColumns: ["id"]
           },
