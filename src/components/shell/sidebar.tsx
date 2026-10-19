@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarDays,
   CalendarRange,
+  Coins,
   DollarSign,
   LogOut,
   Stethoscope,
@@ -60,6 +61,12 @@ const ITENS = [
     href: "/app/financeiro",
     icon: DollarSign,
     capacidades: ["cobrancas.ler"],
+  },
+  {
+    label: "Repasses",
+    href: "/app/repasses",
+    icon: Coins,
+    capacidades: ["repasses.ler.proprios", "repasses.ler.todos"],
   },
 ] as const;
 
