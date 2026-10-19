@@ -15,6 +15,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      ajustes_fechamento: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          fechamento_id: string
+          id: string
+          motivo: string
+          valor: number
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          fechamento_id: string
+          id?: string
+          motivo: string
+          valor: number
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          fechamento_id?: string
+          id?: string
+          motivo?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ajustes_fechamento_fechamento_id_fkey"
+            columns: ["fechamento_id"]
+            isOneToOne: false
+            referencedRelation: "fechamentos_repasse"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alocacoes_pagamento: {
         Row: {
           cobranca_id: string
@@ -108,6 +143,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      configuracoes_repasse: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          id: string
+          imposto_pct: number
+          taxa_cartao_pct: number
+          valor_turno_default: number
+          vigente_desde: string
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          imposto_pct: number
+          taxa_cartao_pct: number
+          valor_turno_default: number
+          vigente_desde: string
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          imposto_pct?: number
+          taxa_cartao_pct?: number
+          valor_turno_default?: number
+          vigente_desde?: string
+        }
+        Relationships: []
       }
       consultas: {
         Row: {
@@ -339,6 +404,62 @@ export type Database = {
             columns: ["consulta_id"]
             isOneToOne: true
             referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fechamentos_repasse: {
+        Row: {
+          ano: number
+          atualizado_em: string
+          criado_em: string
+          criado_por: string | null
+          fechado_em: string | null
+          fechado_por: string | null
+          fisioterapeuta_id: string
+          id: string
+          mes: number
+          status: Database["public"]["Enums"]["status_fechamento"]
+          total_bruto: number
+          total_descontos: number
+          total_liquido: number
+        }
+        Insert: {
+          ano: number
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          fechado_em?: string | null
+          fechado_por?: string | null
+          fisioterapeuta_id: string
+          id?: string
+          mes: number
+          status?: Database["public"]["Enums"]["status_fechamento"]
+          total_bruto?: number
+          total_descontos?: number
+          total_liquido?: number
+        }
+        Update: {
+          ano?: number
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          fechado_em?: string | null
+          fechado_por?: string | null
+          fisioterapeuta_id?: string
+          id?: string
+          mes?: number
+          status?: Database["public"]["Enums"]["status_fechamento"]
+          total_bruto?: number
+          total_descontos?: number
+          total_liquido?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fechamentos_repasse_fisioterapeuta_id_fkey"
+            columns: ["fisioterapeuta_id"]
+            isOneToOne: false
+            referencedRelation: "fisioterapeutas"
             referencedColumns: ["id"]
           },
         ]
@@ -598,6 +719,70 @@ export type Database = {
           usuario_id?: string
         }
         Relationships: []
+      }
+      itens_repasse: {
+        Row: {
+          criado_em: string
+          fechamento_id: string
+          id: string
+          imposto_pct_snap: number | null
+          origem_consulta_id: string | null
+          origem_turno_id: string | null
+          percentual_master_snap: number | null
+          taxa_cartao_pct_snap: number | null
+          tipo: Database["public"]["Enums"]["tipo_item_repasse"]
+          valor_bruto: number
+          valor_liquido: number
+        }
+        Insert: {
+          criado_em?: string
+          fechamento_id: string
+          id?: string
+          imposto_pct_snap?: number | null
+          origem_consulta_id?: string | null
+          origem_turno_id?: string | null
+          percentual_master_snap?: number | null
+          taxa_cartao_pct_snap?: number | null
+          tipo: Database["public"]["Enums"]["tipo_item_repasse"]
+          valor_bruto: number
+          valor_liquido: number
+        }
+        Update: {
+          criado_em?: string
+          fechamento_id?: string
+          id?: string
+          imposto_pct_snap?: number | null
+          origem_consulta_id?: string | null
+          origem_turno_id?: string | null
+          percentual_master_snap?: number | null
+          taxa_cartao_pct_snap?: number | null
+          tipo?: Database["public"]["Enums"]["tipo_item_repasse"]
+          valor_bruto?: number
+          valor_liquido?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itens_repasse_fechamento_id_fkey"
+            columns: ["fechamento_id"]
+            isOneToOne: false
+            referencedRelation: "fechamentos_repasse"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_repasse_origem_consulta_id_fkey"
+            columns: ["origem_consulta_id"]
+            isOneToOne: false
+            referencedRelation: "consultas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_repasse_origem_turno_id_fkey"
+            columns: ["origem_turno_id"]
+            isOneToOne: false
+            referencedRelation: "turnos_escala"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pacientes: {
         Row: {
@@ -1081,12 +1266,14 @@ export type Database = {
         | "concluida"
         | "cancelada"
         | "falta"
+      status_fechamento: "aberto" | "fechado"
       status_pagamento: "ativo" | "estornado"
       tipo_evento_auditoria_acesso:
         | "login.sucesso"
         | "login.falha"
         | "logout"
         | "acesso.negado"
+      tipo_item_repasse: "turno" | "percentual"
       tipo_mudanca_consulta:
         | "criacao"
         | "status"
@@ -1233,6 +1420,7 @@ export const Constants = {
         "cancelada",
         "falta",
       ],
+      status_fechamento: ["aberto", "fechado"],
       status_pagamento: ["ativo", "estornado"],
       tipo_evento_auditoria_acesso: [
         "login.sucesso",
@@ -1240,6 +1428,7 @@ export const Constants = {
         "logout",
         "acesso.negado",
       ],
+      tipo_item_repasse: ["turno", "percentual"],
       tipo_mudanca_consulta: [
         "criacao",
         "status",
