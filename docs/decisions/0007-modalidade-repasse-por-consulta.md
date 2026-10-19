@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceito.
+Superada por ADR-0012 em 2026-10-19.
 
 ## Contexto
 

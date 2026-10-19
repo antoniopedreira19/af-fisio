@@ -165,6 +165,52 @@ describe("mapa de capacidades", () => {
     });
   });
 
+  describe("capacidades de repasse (TASK 007)", () => {
+    it("fisio tem repasses.ler.proprios e nada mais", () => {
+      expect(temCapacidade(["fisioterapeuta"], "repasses.ler.proprios")).toBe(true);
+      expect(temCapacidade(["fisioterapeuta"], "repasses.ler.todos")).toBe(false);
+      expect(temCapacidade(["fisioterapeuta"], "repasses.calcular")).toBe(false);
+      expect(temCapacidade(["fisioterapeuta"], "repasses.fechar")).toBe(false);
+      expect(temCapacidade(["fisioterapeuta"], "repasses.ajustar")).toBe(false);
+      expect(temCapacidade(["fisioterapeuta"], "configuracoes_repasse.gerenciar")).toBe(false);
+    });
+    it("gestor tem leitura total, calcular, fechar, ajustar e config", () => {
+      for (const c of [
+        "repasses.ler.todos",
+        "repasses.calcular",
+        "repasses.fechar",
+        "repasses.ajustar",
+        "configuracoes_repasse.gerenciar",
+      ] as const) {
+        expect(temCapacidade(["gestor"], c)).toBe(true);
+      }
+      expect(temCapacidade(["gestor"], "repasses.ler.proprios")).toBe(false);
+    });
+    it("admin_tecnico igual ao gestor para repasses", () => {
+      for (const c of [
+        "repasses.ler.todos",
+        "repasses.calcular",
+        "repasses.fechar",
+        "repasses.ajustar",
+        "configuracoes_repasse.gerenciar",
+      ] as const) {
+        expect(temCapacidade(["admin_tecnico"], c)).toBe(true);
+      }
+    });
+    it("recepcao não vê nenhum repasse", () => {
+      for (const c of [
+        "repasses.ler.proprios",
+        "repasses.ler.todos",
+        "repasses.calcular",
+        "repasses.fechar",
+        "repasses.ajustar",
+        "configuracoes_repasse.gerenciar",
+      ] as const) {
+        expect(temCapacidade(["recepcao"], c)).toBe(false);
+      }
+    });
+  });
+
   describe("capacidades do financeiro (TASK 005)", () => {
     it.each([
       ["cobrancas.ler", "recepcao", true],
