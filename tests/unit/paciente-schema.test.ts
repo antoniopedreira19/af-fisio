@@ -61,6 +61,38 @@ describe("pacienteSchemaCriar", () => {
     const resultado = pacienteSchemaCriar.safeParse({ ...base, endereco_uf: "sp" });
     expect(resultado.success).toBe(false);
   });
+
+  it("aceita fisioterapeuta_master_id uuid e percentual_master 50", () => {
+    const resultado = pacienteSchemaCriar.safeParse({
+      ...base,
+      fisioterapeuta_master_id: UUID_ID,
+      percentual_master: 50,
+    });
+    expect(resultado.success).toBe(true);
+    if (resultado.success) {
+      expect(resultado.data.fisioterapeuta_master_id).toBe(UUID_ID);
+      expect(resultado.data.percentual_master).toBe(50);
+    }
+  });
+
+  it("default percentual_master = 60", () => {
+    const resultado = pacienteSchemaCriar.safeParse({ ...base });
+    expect(resultado.success).toBe(true);
+    if (resultado.success) expect(resultado.data.percentual_master).toBe(60);
+  });
+
+  it("rejeita percentual_master > 100", () => {
+    const resultado = pacienteSchemaCriar.safeParse({ ...base, percentual_master: 100.01 });
+    expect(resultado.success).toBe(false);
+  });
+
+  it("aceita fisioterapeuta_master_id vazio como null", () => {
+    const resultado = pacienteSchemaCriar.safeParse({ ...base, fisioterapeuta_master_id: "" });
+    expect(resultado.success).toBe(true);
+    if (resultado.success) {
+      expect(resultado.data.fisioterapeuta_master_id).toBeNull();
+    }
+  });
 });
 
 describe("pacienteSchemaEditar", () => {

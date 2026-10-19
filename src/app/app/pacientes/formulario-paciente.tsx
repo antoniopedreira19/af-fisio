@@ -13,9 +13,11 @@ import {
   atualizarPaciente,
 } from "@/modules/patients/server/paciente-actions";
 
+type FisioOption = { id: string; nome_completo: string };
+
 type Props =
-  | { modo: "criar" }
-  | { modo: "editar"; paciente: Paciente };
+  | { modo: "criar"; fisioterapeutas: FisioOption[] }
+  | { modo: "editar"; paciente: Paciente; fisioterapeutas: FisioOption[] };
 
 export function FormularioPaciente(props: Props) {
   const router = useRouter();
@@ -168,6 +170,37 @@ export function FormularioPaciente(props: Props) {
           defaultValue={p?.endereco_cep ?? ""}
           erros={erros.endereco_cep}
           placeholder="00000-000"
+        />
+      </fieldset>
+
+      <fieldset className="rounded-lg border border-border p-4 space-y-3">
+        <legend className="px-1 text-sm font-medium">Repasse</legend>
+        <div className="space-y-1.5">
+          <Label htmlFor="fisioterapeuta_master_id">Fisioterapeuta master (dono do paciente)</Label>
+          <select
+            id="fisioterapeuta_master_id"
+            name="fisioterapeuta_master_id"
+            defaultValue={p?.fisioterapeuta_master_id ?? ""}
+            className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">— sem master definido —</option>
+            {props.fisioterapeutas.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.nome_completo}
+              </option>
+            ))}
+          </select>
+          {erros.fisioterapeuta_master_id?.length ? (
+            <p className="text-sm text-destructive">{erros.fisioterapeuta_master_id[0]}</p>
+          ) : null}
+        </div>
+        <Campo
+          label="Percentual do master (%)"
+          name="percentual_master"
+          type="number"
+          defaultValue={String(p?.percentual_master ?? 60)}
+          erros={erros.percentual_master}
+          placeholder="60"
         />
       </fieldset>
 
