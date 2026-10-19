@@ -59,6 +59,12 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 | `prontuarios.editar.todos` (TASK 006) | — | — | ✅ | ✅ |
 | `evolucoes.gerenciar.proprias` (TASK 006) | — | ✅ | — | — |
 | `evolucoes.gerenciar.todas` (TASK 006) | — | — | ✅ | ✅ |
+| `repasses.ler.proprios` (TASK 007) | — | ✅ | — | — |
+| `repasses.ler.todos` (TASK 007) | — | — | ✅ | ✅ |
+| `repasses.calcular` (TASK 007) | — | — | ✅ | ✅ |
+| `repasses.fechar` (TASK 007) | — | — | ✅ | ✅ |
+| `repasses.ajustar` (TASK 007) | — | — | ✅ | ✅ |
+| `configuracoes_repasse.gerenciar` (TASK 007) | — | — | ✅ | ✅ |
 
 **Nota de design**:
 - A decisão original (TASK 002 inicial) restringia `admin_tecnico` a dados não-operacionais seguindo least-privilege. Em `2026-10-06` o responsável decidiu dar acesso total ao admin para operar o sistema sem precisar de usuário secundário. Trade-off: perda de minimização de dados; mitigação: `admin_tecnico` continua auditado em toda ação.

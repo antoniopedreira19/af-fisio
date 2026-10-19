@@ -43,7 +43,7 @@ PostgreSQL
 - packages: pacotes de sessão (bulk schedule) — **implementado (TASK 004)**.
 - billing: cobranças, pagamentos, alocações e estornos — **implementado (TASK 005)**.
 - clinical: prontuário por paciente + evolução por consulta concluída — **implementado (TASK 006)**.
-- payouts: cálculo, ajustes e fechamento mensal — pendente (TASK 007).
+- payouts: cálculo, ajustes e fechamento mensal — **implementado (TASK 007)**.
 - fiscal: controle de notas e relatório de reembolso — pendente (TASK 008).
 - audit: trilha de ações críticas — **implementado parcialmente** (`eventos_auditoria_acesso` + `historico_mudancas_consulta`).
 

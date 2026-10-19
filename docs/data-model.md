@@ -116,6 +116,29 @@ Evolução por consulta concluída. 1:1 consulta_id (UNIQUE). Nasce automaticame
 
 Trilha LGPD de leitura. Toda server query de leitura do prontuário insere row (`prontuario_id`, `leitor_id`, `lido_em`). Append-only (REVOKE UPDATE, DELETE). Preparação pra TASK futura "relatório LGPD de acesso".
 
+## Repasse mensal — implementado (TASK 007)
+
+### PayoutConfig (`configuracoes_repasse`)
+
+Alíquotas e valor de turno vigentes a partir de uma data. `vigente_desde` UNIQUE. Nova vigência = novo registro (REVOKE UPDATE, DELETE). Seed inicial: `valor_turno_default=70, imposto_pct=14.33, taxa_cartao_pct=7.50`.
+
+### PayoutClosing (`fechamentos_repasse`)
+
+Fechamento mensal por fisio. `UNIQUE(fisioterapeuta_id, mes, ano)`. Status: `aberto` → `fechado` (one-way). Totais calculados pela RPC `calcular_fechamento_repasse`. INSERT/UPDATE/DELETE revogado para authenticated — mutação só via RPC SECURITY DEFINER.
+
+### PayoutItem (`itens_repasse`)
+
+Linhas do fechamento. Tipo `turno` (origem_turno_id) ou `percentual` (origem_consulta_id). Snapshot: `imposto_pct_snap`, `taxa_cartao_pct_snap`, `percentual_master_snap`. Append-only (REVOKE UPDATE, DELETE). Alíquota usada = vigente na data `concluida_em` da consulta.
+
+### PayoutAdjustment (`ajustes_fechamento`)
+
+Correções pós-fechamento, nunca editam fechamento. Valor positivo (ajuste a maior) ou negativo (estorno). Motivo obrigatório. Append-only (REVOKE UPDATE, DELETE).
+
+### Master do paciente — colunas em `pacientes` (TASK 007)
+
+- `fisioterapeuta_master_id` (uuid, nullable até preenchimento pré-primeiro-fechamento, FK ON DELETE RESTRICT).
+- `percentual_master` (numeric(5,2), default 60.00, 0–100). Snapshotado em `itens_repasse.percentual_master_snap`.
+
 ### InvoiceRecord
 
 Controle da nota fiscal emitida externamente.

@@ -30,4 +30,4 @@ Done — aguarda validação funcional pelo responsável no navegador.
 
 ## Próxima ação
 
-TASK 007 — Repasse mensal ou TASK 008 — Fiscal/reembolso.
+TASK 007 — Repasse mensal foi iniciada e concluída (ver `tasks/active/007-repasse-mensal.md`).
