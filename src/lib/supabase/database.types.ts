@@ -1175,6 +1175,10 @@ export type Database = {
       }
     }
     Functions: {
+      calcular_fechamento_repasse: {
+        Args: { p_ano: number; p_fisio: string; p_mes: number }
+        Returns: string
+      }
       copiar_turnos_semana: {
         Args: { p_semana_destino: string; p_semana_origem: string }
         Returns: number
@@ -1240,6 +1244,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      fechar_fechamento_repasse: {
+        Args: { p_fechamento_id: string }
+        Returns: undefined
       }
       fisioterapeuta_do_usuario_atual: { Args: never; Returns: string }
       status_da_cobranca: {
