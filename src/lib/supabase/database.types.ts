@@ -1,6 +1,4 @@
 // Gerado automaticamente pelo Supabase MCP (generate_typescript_types).
-// Não editar manualmente. Regenerar após cada migration.
-
 export type Json =
   | string
   | number
@@ -10,6 +8,8 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
@@ -616,10 +616,12 @@ export type Database = {
           endereco_logradouro: string | null
           endereco_numero: string | null
           endereco_uf: string | null
+          fisioterapeuta_master_id: string | null
           id: string
           nome_completo: string
           nome_responsavel: string | null
           observacoes: string | null
+          percentual_master: number
           telefone: string
           telefone_responsavel: string | null
         }
@@ -639,10 +641,12 @@ export type Database = {
           endereco_logradouro?: string | null
           endereco_numero?: string | null
           endereco_uf?: string | null
+          fisioterapeuta_master_id?: string | null
           id?: string
           nome_completo: string
           nome_responsavel?: string | null
           observacoes?: string | null
+          percentual_master?: number
           telefone: string
           telefone_responsavel?: string | null
         }
@@ -662,14 +666,24 @@ export type Database = {
           endereco_logradouro?: string | null
           endereco_numero?: string | null
           endereco_uf?: string | null
+          fisioterapeuta_master_id?: string | null
           id?: string
           nome_completo?: string
           nome_responsavel?: string | null
           observacoes?: string | null
+          percentual_master?: number
           telefone?: string
           telefone_responsavel?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "pacientes_fisioterapeuta_master_id_fkey"
+            columns: ["fisioterapeuta_master_id"]
+            isOneToOne: false
+            referencedRelation: "fisioterapeutas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pacotes_sessao: {
         Row: {
