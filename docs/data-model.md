@@ -36,7 +36,7 @@ Regra de remuneração do fisioterapeuta com modalidade, parâmetros e vigência
 
 ### ShiftDefinition
 
-Enum fixo `turno` (TASK 003): `manha` (05–12h), `tarde` (13–17h), `noite` (18–23h). Função helper `turno_do_horario(timestamptz) → turno` (SQL) e `turnoDoHorario(iso)` (TS, timezone America/Sao_Paulo).
+Enum fixo `turno`: `manha` (07:00–13:00 inclusivo), `tarde` (13:01–20:00 inclusivo), `noite` (reservado — não usado hoje). Função helper `turno_do_horario(timestamptz) → turno` (SQL) e `turnoDoHorario(iso)` (TS, timezone America/Sao_Paulo). Range revisto na TASK 007; `noite` fica no enum pra não quebrar código mas não é alcançado pela função.
 
 ### TurnoEscala (`turnos_escala`) — implementado (TASK 003)
 
@@ -134,10 +134,24 @@ Linhas do fechamento. Tipo `turno` (origem_turno_id) ou `percentual` (origem_con
 
 Correções pós-fechamento, nunca editam fechamento. Valor positivo (ajuste a maior) ou negativo (estorno). Motivo obrigatório. Append-only (REVOKE UPDATE, DELETE).
 
-### Master do paciente — colunas em `pacientes` (TASK 007)
+### Dono do paciente — colunas em `pacientes` (TASK 007 + renomeado em TASK 008)
 
-- `fisioterapeuta_master_id` (uuid, nullable até preenchimento pré-primeiro-fechamento, FK ON DELETE RESTRICT).
-- `percentual_master` (numeric(5,2), default 60.00, 0–100). Snapshotado em `itens_repasse.percentual_master_snap`.
+- `fisioterapeuta_dono_id` (uuid, nullable até preenchimento retroativo completo via importação da TASK 008; depois vira NOT NULL). FK ON DELETE RESTRICT. **Nome antigo em TASK 007**: `fisioterapeuta_master_id` — renomeado em TASK 008 porque o dono do paciente pode ser qualquer fisio (sócio ou não), não só um "master".
+- `percentual_dono` (numeric(5,2), default 60.00, 0–100). Configurável no cadastro do paciente. **Nome antigo**: `percentual_master`.
+
+Snapshot é feito pela função `fechamento_do_mes` **na leitura** (TASK 008), substituindo a lógica anterior de persistir snapshot em `itens_repasse`.
+
+## Papéis em um ciclo clínico (TASK 008)
+
+Três papéis distintos, representados por três campos diferentes — nunca um só campo pra representar tudo:
+
+| Papel | Significado | Campo |
+|---|---|---|
+| **Dono comercial** | Fisio responsável pelo paciente; recebe o percentual | `pacientes.fisioterapeuta_dono_id` |
+| **Atendente** | Fisio que efetivamente realizou a consulta | `consultas.fisioterapeuta_id` |
+| **Fisio de turno** | Fisio escalado no turno; recebe fixo por presença | `turnos_escala.fisioterapeuta_id` |
+
+Um fisio pode acumular os três papéis ao mesmo tempo numa mesma consulta (atende seu próprio paciente no seu próprio turno) — recebe pelos três motivos independentes.
 
 ### InvoiceRecord
 
