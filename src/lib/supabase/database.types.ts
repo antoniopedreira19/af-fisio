@@ -801,12 +801,12 @@ export type Database = {
           endereco_logradouro: string | null
           endereco_numero: string | null
           endereco_uf: string | null
-          fisioterapeuta_master_id: string | null
+          fisioterapeuta_dono_id: string | null
           id: string
           nome_completo: string
           nome_responsavel: string | null
           observacoes: string | null
-          percentual_master: number
+          percentual_dono: number
           telefone: string
           telefone_responsavel: string | null
         }
@@ -826,12 +826,12 @@ export type Database = {
           endereco_logradouro?: string | null
           endereco_numero?: string | null
           endereco_uf?: string | null
-          fisioterapeuta_master_id?: string | null
+          fisioterapeuta_dono_id?: string | null
           id?: string
           nome_completo: string
           nome_responsavel?: string | null
           observacoes?: string | null
-          percentual_master?: number
+          percentual_dono?: number
           telefone: string
           telefone_responsavel?: string | null
         }
@@ -851,19 +851,19 @@ export type Database = {
           endereco_logradouro?: string | null
           endereco_numero?: string | null
           endereco_uf?: string | null
-          fisioterapeuta_master_id?: string | null
+          fisioterapeuta_dono_id?: string | null
           id?: string
           nome_completo?: string
           nome_responsavel?: string | null
           observacoes?: string | null
-          percentual_master?: number
+          percentual_dono?: number
           telefone?: string
           telefone_responsavel?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "pacientes_fisioterapeuta_master_id_fkey"
-            columns: ["fisioterapeuta_master_id"]
+            foreignKeyName: "pacientes_fisioterapeuta_dono_id_fkey"
+            columns: ["fisioterapeuta_dono_id"]
             isOneToOne: false
             referencedRelation: "fisioterapeutas"
             referencedColumns: ["id"]

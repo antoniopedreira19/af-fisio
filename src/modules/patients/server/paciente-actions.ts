@@ -79,8 +79,8 @@ export async function criarPaciente(
             endereco_uf: dados.endereco_uf,
             endereco_cep: dados.endereco_cep,
             observacoes: dados.observacoes,
-            fisioterapeuta_master_id: dados.fisioterapeuta_master_id ?? null,
-            percentual_master: dados.percentual_master,
+            fisioterapeuta_dono_id: dados.fisioterapeuta_dono_id ?? null,
+            percentual_dono: dados.percentual_dono,
             criado_por: auth.sessao.usuarioId,
             atualizado_por: auth.sessao.usuarioId,
           })
@@ -160,8 +160,8 @@ export async function atualizarPaciente(
       endereco_uf: dados.endereco_uf,
       endereco_cep: dados.endereco_cep,
       observacoes: dados.observacoes,
-      fisioterapeuta_master_id: dados.fisioterapeuta_master_id ?? null,
-      percentual_master: dados.percentual_master,
+      fisioterapeuta_dono_id: dados.fisioterapeuta_dono_id ?? null,
+      percentual_dono: dados.percentual_dono,
       atualizado_por: auth.sessao.usuarioId,
     })
     .eq("id", dados.id)

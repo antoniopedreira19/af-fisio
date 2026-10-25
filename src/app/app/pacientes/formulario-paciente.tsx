@@ -176,30 +176,31 @@ export function FormularioPaciente(props: Props) {
       <fieldset className="rounded-lg border border-border p-4 space-y-3">
         <legend className="px-1 text-sm font-medium">Repasse</legend>
         <div className="space-y-1.5">
-          <Label htmlFor="fisioterapeuta_master_id">Fisioterapeuta master (dono do paciente)</Label>
+          <Label htmlFor="fisioterapeuta_dono_id">Dono do paciente *</Label>
           <select
-            id="fisioterapeuta_master_id"
-            name="fisioterapeuta_master_id"
-            defaultValue={p?.fisioterapeuta_master_id ?? ""}
+            id="fisioterapeuta_dono_id"
+            name="fisioterapeuta_dono_id"
+            defaultValue={p?.fisioterapeuta_dono_id ?? ""}
+            required={props.modo === "criar"}
             className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <option value="">— sem master definido —</option>
+            <option value="">— sem dono definido —</option>
             {props.fisioterapeutas.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.nome_completo}
               </option>
             ))}
           </select>
-          {erros.fisioterapeuta_master_id?.length ? (
-            <p className="text-sm text-destructive">{erros.fisioterapeuta_master_id[0]}</p>
+          {erros.fisioterapeuta_dono_id?.length ? (
+            <p className="text-sm text-destructive">{erros.fisioterapeuta_dono_id[0]}</p>
           ) : null}
         </div>
         <Campo
-          label="Percentual do master (%)"
-          name="percentual_master"
+          label="Percentual do dono (%)"
+          name="percentual_dono"
           type="number"
-          defaultValue={String(p?.percentual_master ?? 60)}
-          erros={erros.percentual_master}
+          defaultValue={String(p?.percentual_dono ?? 60)}
+          erros={erros.percentual_dono}
           placeholder="60"
         />
       </fieldset>

@@ -97,13 +97,13 @@ const pacienteBaseSchema = z.object({
     .max(2000)
     .optional()
     .or(z.literal("").transform(() => undefined)),
-  fisioterapeuta_master_id: z
+  fisioterapeuta_dono_id: z
     .string()
     .uuid()
     .nullable()
     .optional()
     .or(z.literal("").transform(() => null)),
-  percentual_master: z.coerce.number().min(0).max(100).default(60),
+  percentual_dono: z.coerce.number().min(0).max(100).default(60),
 });
 
 export const pacienteSchemaCriar = pacienteBaseSchema.extend({
