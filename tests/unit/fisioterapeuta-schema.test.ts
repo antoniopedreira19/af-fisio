@@ -12,16 +12,20 @@ describe("fisioterapeutaSchemaCriar", () => {
     expect(fisioterapeutaSchemaCriar.safeParse(base).success).toBe(true);
   });
 
-  it("aceita user_id uuid", () => {
-    const resultado = fisioterapeutaSchemaCriar.safeParse({
-      ...base,
-      user_id: "b8c1a9f0-2d3e-4a5f-9c7e-1a2b3c4d5e6f",
-    });
-    expect(resultado.success).toBe(true);
+  it("aplica defaults de valor_turno e percentual_consulta", () => {
+    const r = fisioterapeutaSchemaCriar.safeParse(base);
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.valor_turno).toBe(70);
+      expect(r.data.percentual_consulta).toBe(0);
+    }
   });
 
-  it("rejeita user_id em formato invalido", () => {
-    const resultado = fisioterapeutaSchemaCriar.safeParse({ ...base, user_id: "nao-eh-uuid" });
-    expect(resultado.success).toBe(false);
+  it("rejeita percentual_consulta > 100", () => {
+    const r = fisioterapeutaSchemaCriar.safeParse({
+      ...base,
+      percentual_consulta: "150",
+    });
+    expect(r.success).toBe(false);
   });
 });

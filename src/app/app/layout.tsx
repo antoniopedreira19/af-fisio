@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { MobileNav } from "@/components/shell/mobile-nav";
+import { PrimeiroLoginModal } from "@/components/shell/primeiro-login-modal";
 import { Sidebar } from "@/components/shell/sidebar";
 import { carregarSessaoAtual } from "@/modules/identity/server/carregar-sessao";
 
@@ -29,6 +30,7 @@ export default async function AppLayout({
         </div>
         {children}
       </div>
+      {sessao.precisaTrocarSenha ? <PrimeiroLoginModal /> : null}
     </div>
   );
 }

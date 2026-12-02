@@ -1,4 +1,3 @@
-// Gerado automaticamente pelo Supabase MCP (generate_typescript_types).
 export type Json =
   | string
   | number
@@ -24,6 +23,7 @@ export type Database = {
           pagamento_id: string
           valor_alocado: number
         }
+        ComputedFields: never
         Insert: {
           cobranca_id: string
           criado_em?: string
@@ -74,6 +74,7 @@ export type Database = {
           paciente_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           cancelada_em?: string | null
@@ -119,6 +120,7 @@ export type Database = {
           valor_turno_default: number
           vigente_desde: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           criado_por?: string | null
@@ -162,6 +164,7 @@ export type Database = {
           servico_id: string
           status: Database["public"]["Enums"]["status_consulta"]
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -245,6 +248,7 @@ export type Database = {
           motivo: string | null
           pagamento_id: string
         }
+        ComputedFields: never
         Insert: {
           estornado_em?: string
           estornado_por?: string | null
@@ -272,21 +276,22 @@ export type Database = {
       eventos_auditoria_acesso: {
         Row: {
           id: string
-          metadados: Json
+          metadados: NonNullable<Json>
           ocorrido_em: string
           tipo_evento: Database["public"]["Enums"]["tipo_evento_auditoria_acesso"]
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          metadados?: Json
+          metadados?: NonNullable<Json>
           ocorrido_em?: string
           tipo_evento: Database["public"]["Enums"]["tipo_evento_auditoria_acesso"]
           usuario_id?: string | null
         }
         Update: {
           id?: string
-          metadados?: Json
+          metadados?: NonNullable<Json>
           ocorrido_em?: string
           tipo_evento?: Database["public"]["Enums"]["tipo_evento_auditoria_acesso"]
           usuario_id?: string | null
@@ -300,6 +305,7 @@ export type Database = {
           lido_em: string
           prontuario_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           leitor_id?: string | null
@@ -334,6 +340,7 @@ export type Database = {
           removido_em: string | null
           removido_por: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           autor_id?: string | null
@@ -389,6 +396,7 @@ export type Database = {
           user_id: string | null
           valor_turno: number
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -438,6 +446,7 @@ export type Database = {
           status_novo: Database["public"]["Enums"]["status_consulta"] | null
           tipo_mudanca: Database["public"]["Enums"]["tipo_mudanca_consulta"]
         }
+        ComputedFields: never
         Insert: {
           alterado_em?: string
           alterado_por?: string | null
@@ -493,6 +502,7 @@ export type Database = {
           evolucao_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           alterado_em?: string
@@ -529,6 +539,7 @@ export type Database = {
           metadata: Json | null
           tipo_mudanca: string
         }
+        ComputedFields: never
         Insert: {
           ator_id?: string | null
           criado_em?: string
@@ -557,6 +568,7 @@ export type Database = {
           id: string
           prontuario_id: string
         }
+        ComputedFields: never
         Insert: {
           alterado_em?: string
           autor_id?: string | null
@@ -585,15 +597,16 @@ export type Database = {
         Row: {
           alterado_em: string
           alterado_por: string | null
-          dados: Json
+          dados: NonNullable<Json>
           id: string
           tipo_mudanca: Database["public"]["Enums"]["tipo_mudanca_turno"]
           turno_id: string
         }
+        ComputedFields: never
         Insert: {
           alterado_em?: string
           alterado_por?: string | null
-          dados: Json
+          dados: NonNullable<Json>
           id?: string
           tipo_mudanca: Database["public"]["Enums"]["tipo_mudanca_turno"]
           turno_id: string
@@ -601,7 +614,7 @@ export type Database = {
         Update: {
           alterado_em?: string
           alterado_por?: string | null
-          dados?: Json
+          dados?: NonNullable<Json>
           id?: string
           tipo_mudanca?: Database["public"]["Enums"]["tipo_mudanca_turno"]
           turno_id?: string
@@ -612,19 +625,20 @@ export type Database = {
         Row: {
           chave: string
           criado_em: string
-          resultado: Json
+          resultado: NonNullable<Json>
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           chave: string
           criado_em?: string
-          resultado: Json
+          resultado: NonNullable<Json>
           usuario_id: string
         }
         Update: {
           chave?: string
           criado_em?: string
-          resultado?: Json
+          resultado?: NonNullable<Json>
           usuario_id?: string
         }
         Relationships: []
@@ -655,6 +669,7 @@ export type Database = {
           telefone: string
           telefone_responsavel: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -729,6 +744,7 @@ export type Database = {
           quantidade_total: number
           servico_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -792,6 +808,7 @@ export type Database = {
           status: Database["public"]["Enums"]["status_pagamento"]
           valor_total: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
@@ -835,6 +852,7 @@ export type Database = {
           id: string
           paciente_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -874,6 +892,7 @@ export type Database = {
           nome: string
           preco: number
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -912,6 +931,7 @@ export type Database = {
           turno: Database["public"]["Enums"]["turno"]
           valor_turno_snapshot: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -944,6 +964,31 @@ export type Database = {
           },
         ]
       }
+      usuarios_app: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          precisa_trocar_senha: boolean
+          senha_definida_em: string | null
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          precisa_trocar_senha?: boolean
+          senha_definida_em?: string | null
+          usuario_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          precisa_trocar_senha?: boolean
+          senha_definida_em?: string | null
+          usuario_id?: string
+        }
+        Relationships: []
+      }
       usuarios_papeis: {
         Row: {
           concedido_em: string
@@ -951,6 +996,7 @@ export type Database = {
           papel: Database["public"]["Enums"]["papel_usuario"]
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           concedido_em?: string
           concedido_por?: string | null
@@ -979,6 +1025,7 @@ export type Database = {
           valor: number | null
           valor_alocado: number | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string | null
           cancelada_em?: string | null
@@ -1105,7 +1152,10 @@ export type Database = {
           valor_recebido: number
         }[]
       }
-      fisioterapeuta_do_usuario_atual: { Args: never; Returns: string }
+      fisioterapeuta_do_usuario_atual: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       status_da_cobranca: {
         Args: { p_cobranca_id: string }
         Returns: Database["public"]["Enums"]["status_cobranca"]
