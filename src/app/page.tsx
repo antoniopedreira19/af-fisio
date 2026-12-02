@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { carregarSessaoAtual } from "@/modules/identity/server/carregar-sessao";
+import { destinoPadraoDaSessao } from "@/modules/identity/server/destino-pos-login";
 
 const foundations = [
   ["Produto", "Escopo, usuários e regras do MVP documentados."],
@@ -14,7 +15,7 @@ const foundations = [
 
 export default async function Home() {
   const sessao = await carregarSessaoAtual();
-  if (sessao) redirect("/app");
+  if (sessao) redirect(destinoPadraoDaSessao(sessao.papeis));
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-16">

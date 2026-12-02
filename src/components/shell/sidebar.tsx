@@ -7,6 +7,7 @@ import {
   CalendarRange,
   Coins,
   DollarSign,
+  LayoutDashboard,
   LogOut,
   Stethoscope,
   Users,
@@ -26,6 +27,12 @@ export type SessaoShell = {
 };
 
 const ITENS = [
+  {
+    label: "Dashboard",
+    href: "/app/dashboard",
+    icon: LayoutDashboard,
+    capacidades: ["consultas.ler.todas"],
+  },
   {
     label: "Agenda",
     href: "/app/agenda",

@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CalendarRange,
   DollarSign,
+  LayoutDashboard,
   LogOut,
   Menu,
   Stethoscope,
@@ -29,6 +30,12 @@ import { LogoMark } from "./logo-mark";
 import type { SessaoShell } from "./sidebar";
 
 const ITENS = [
+  {
+    label: "Dashboard",
+    href: "/app/dashboard",
+    icon: LayoutDashboard,
+    capacidades: ["consultas.ler.todas"],
+  },
   {
     label: "Agenda",
     href: "/app/agenda",
