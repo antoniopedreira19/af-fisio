@@ -29,23 +29,30 @@ export async function carregarSessaoAtual(): Promise<SessaoAutenticada | null> {
     return null;
   }
 
-  const { data: papeisData, error: papeisError } = await supabase
-    .from("usuarios_papeis")
-    .select("papel")
-    .eq("usuario_id", user.id);
+  const [papeisRes, flagsRes] = await Promise.all([
+    supabase.from("usuarios_papeis").select("papel").eq("usuario_id", user.id),
+    supabase
+      .from("usuarios_app")
+      .select("precisa_trocar_senha")
+      .eq("usuario_id", user.id)
+      .maybeSingle(),
+  ]);
 
-  if (papeisError) {
-    // Falha ao carregar papeis equivale a sem papeis para fins de autorizacao.
-    // O erro tecnico ja foi logado pelo supabase-js; nao logamos payload aqui.
+  // Usuários sem linha em usuarios_app são tratados como veteranos (não trocam).
+  // Default `true` só aplica a novos inserts via admin.createUser + upsert.
+  const precisaTrocarSenha = flagsRes.data?.precisa_trocar_senha ?? false;
+
+  if (papeisRes.error) {
     return {
       usuarioId: user.id,
       email: user.email ?? null,
       papeis: [],
       capacidades: new Set(),
+      precisaTrocarSenha,
     };
   }
 
-  const papeis: Papel[] = (papeisData ?? [])
+  const papeis: Papel[] = (papeisRes.data ?? [])
     .map((linha) => linha.papel)
     .filter(ehPapelValido);
 
@@ -54,6 +61,7 @@ export async function carregarSessaoAtual(): Promise<SessaoAutenticada | null> {
     email: user.email ?? null,
     papeis,
     capacidades: capacidadesDePapeis(papeis),
+    precisaTrocarSenha,
   };
 }
 

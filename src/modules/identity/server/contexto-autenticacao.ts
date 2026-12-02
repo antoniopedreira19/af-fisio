@@ -6,6 +6,7 @@ export type SessaoAutenticada = {
   email: string | null;
   papeis: readonly Papel[];
   capacidades: ReadonlySet<Capacidade>;
+  precisaTrocarSenha: boolean;
 };
 
 export type ResultadoAutorizacao =

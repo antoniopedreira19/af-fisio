@@ -19,6 +19,7 @@ import { listarFechamentoDoMes } from "@/modules/payouts/server/fechamento-queri
 import { parsearAba } from "@/lib/abas";
 import { anoMesEmBR } from "@/modules/therapists/domain/fisio-stats";
 import { ehUuid } from "@/lib/utils";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 import { DialogArquivarFisio } from "./dialog-arquivar";
 import { AbaVisaoGeralFisio } from "./aba-visao-geral";
@@ -89,6 +90,15 @@ export default async function FisioDetalhePage({
       : null;
   const totalPacientesDonos =
     aba === "visao-geral" ? (await listarPacientesDonos(id)).length : 0;
+
+  const emailDoAcesso =
+    aba === "visao-geral" && podeGerenciar && fisio.user_id
+      ? await (async () => {
+          const admin = createSupabaseAdminClient();
+          const { data } = await admin.auth.admin.getUserById(fisio.user_id!);
+          return data?.user?.email ?? null;
+        })()
+      : null;
 
   const [proximasConsultas, turnos] =
     aba === "agenda"
@@ -204,6 +214,8 @@ export default async function FisioDetalhePage({
             kpis={kpis}
             totalPacientesDonos={totalPacientesDonos}
             linkPacientes={`/app/fisioterapeutas/${id}?tab=pacientes`}
+            podeGerenciarAcesso={podeGerenciar}
+            emailDoAcesso={emailDoAcesso}
           />
         ) : null}
 

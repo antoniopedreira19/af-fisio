@@ -8,7 +8,6 @@ import {
   User,
   Mail,
   Phone,
-  KeyRound,
   Coins,
   Percent,
 } from "lucide-react";
@@ -187,31 +186,6 @@ export function FormularioFisioterapeuta(props: Props) {
                   <p className="text-sm text-destructive">{erros.telefone[0]}</p>
                 ) : null}
               </div>
-            </div>
-          </FormSection>
-
-          <FormSectionDivider />
-
-          <FormSection
-            icone={KeyRound}
-            titulo="Acesso ao sistema"
-            descricao="Necessário só se este fisio for usar o sistema para ver a própria agenda."
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="user_id">ID do usuário (opcional)</Label>
-              <Input
-                id="user_id"
-                name="user_id"
-                defaultValue={f?.user_id ?? ""}
-                placeholder="UUID do Supabase Auth"
-                className="font-mono text-xs"
-              />
-              {erros.user_id ? (
-                <p className="text-sm text-destructive">{erros.user_id[0]}</p>
-              ) : null}
-              <FormHint>
-                Deixe em branco se o fisio não vai acessar o sistema.
-              </FormHint>
             </div>
           </FormSection>
 

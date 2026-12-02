@@ -13,6 +13,8 @@ import { formatarTelefone } from "@/lib/telefone";
 import type { Fisioterapeuta } from "@/modules/therapists/domain/fisioterapeuta-types";
 import type { KpisFisio } from "@/modules/therapists/server/fisioterapeuta-kpis";
 
+import { AcessoSistemaCard } from "./acesso-sistema-card";
+
 function formatarPercentual(valor: number | null): string {
   if (valor === null) return "—";
   return `${Math.round(valor * 100)}%`;
@@ -23,11 +25,15 @@ export function AbaVisaoGeralFisio({
   kpis,
   totalPacientesDonos,
   linkPacientes,
+  podeGerenciarAcesso,
+  emailDoAcesso,
 }: {
   fisio: Fisioterapeuta;
   kpis: KpisFisio;
   totalPacientesDonos: number;
   linkPacientes: string;
+  podeGerenciarAcesso: boolean;
+  emailDoAcesso: string | null;
 }) {
   return (
     <div className="space-y-6">
@@ -66,10 +72,6 @@ export function AbaVisaoGeralFisio({
             />
             <Linha rotulo="E-mail" valor={fisio.email ?? "—"} />
             <Linha rotulo="Telefone" valor={formatarTelefone(fisio.telefone)} />
-            <Linha
-              rotulo="Login no sistema"
-              valor={fisio.user_id ? "Vinculado" : "Sem acesso"}
-            />
           </CardContent>
         </Card>
 
@@ -89,6 +91,15 @@ export function AbaVisaoGeralFisio({
           </CardContent>
         </Card>
       </div>
+
+      {podeGerenciarAcesso ? (
+        <AcessoSistemaCard
+          fisioId={fisio.id}
+          temAcesso={!!fisio.user_id}
+          emailAtual={emailDoAcesso}
+          emailFisio={fisio.email}
+        />
+      ) : null}
 
       <Card>
         <CardHeader className="flex flex-row items-center gap-2">

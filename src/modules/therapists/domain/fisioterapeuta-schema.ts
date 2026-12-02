@@ -23,11 +23,6 @@ const fisioterapeutaBaseSchema = z.object({
     .regex(telefoneRegex, "Telefone com formato inválido.")
     .optional()
     .or(z.literal("").transform(() => undefined)),
-  user_id: z
-    .string()
-    .uuid()
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
   valor_turno: z.coerce
     .number()
     .nonnegative("Valor por turno não pode ser negativo.")

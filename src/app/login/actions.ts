@@ -5,6 +5,8 @@ import { z } from "zod";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { registrarEventoAuditoria } from "@/modules/identity/server/auditoria";
+import { carregarSessaoAtual } from "@/modules/identity/server/carregar-sessao";
+import { destinoPadraoDaSessao } from "@/modules/identity/server/destino-pos-login";
 
 const credenciaisSchema = z.object({
   email: z.string().email("Informe um e-mail válido.").max(254),
@@ -44,5 +46,6 @@ export async function entrar(
 
   await registrarEventoAuditoria("login.sucesso", data.user.id);
 
-  redirect("/app");
+  const sessao = await carregarSessaoAtual();
+  redirect(sessao ? destinoPadraoDaSessao(sessao.papeis) : "/app");
 }
