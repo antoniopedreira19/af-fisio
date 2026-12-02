@@ -4,10 +4,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const MESES = [
-  "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
-  "Jul", "Ago", "Set", "Out", "Nov", "Dez",
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
 
 export function SeletorMes({ mes, ano }: { mes: number; ano: number }) {
@@ -24,36 +32,42 @@ export function SeletorMes({ mes, ano }: { mes: number; ano: number }) {
   for (let a = 2024; a <= anoAtual + 1; a += 1) anos.push(a);
 
   return (
-    <div className="flex items-end gap-2">
+    <div className="flex flex-wrap items-end gap-3">
       <div className="space-y-1.5">
-        <label htmlFor="mes" className="text-sm text-muted-foreground">Mês</label>
-        <select
-          id="mes"
-          value={mesSel}
-          onChange={(e) => setMesSel(Number(e.target.value))}
-          className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        <Label htmlFor="mes" className="text-sm text-muted-foreground">Mês</Label>
+        <Select
+          value={String(mesSel)}
+          onValueChange={(v) => setMesSel(Number(v))}
         >
-          {MESES.map((nome, i) => (
-            <option key={i + 1} value={i + 1}>
-              {nome}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="mes" className="h-9 w-[160px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {MESES.map((nome, i) => (
+              <SelectItem key={i + 1} value={String(i + 1)}>
+                {nome}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="ano" className="text-sm text-muted-foreground">Ano</label>
-        <select
-          id="ano"
-          value={anoSel}
-          onChange={(e) => setAnoSel(Number(e.target.value))}
-          className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        <Label htmlFor="ano" className="text-sm text-muted-foreground">Ano</Label>
+        <Select
+          value={String(anoSel)}
+          onValueChange={(v) => setAnoSel(Number(v))}
         >
-          {anos.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="ano" className="h-9 w-[110px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {anos.map((a) => (
+              <SelectItem key={a} value={String(a)}>
+                {a}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <Button type="button" onClick={ir}>
         Ir

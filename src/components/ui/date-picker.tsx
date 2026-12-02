@@ -96,7 +96,7 @@ export function DatePicker({
             <span className="truncate">{data ? formatarPtBr(data) : placeholder}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto min-w-[17rem] p-0" align="start">
           <Calendar
             mode="single"
             selected={data}
