@@ -107,6 +107,8 @@ export function Sidebar({ sessao }: { sessao: SessaoShell }) {
             <Link
               key={item.href}
               href={item.href}
+              prefetch={false}
+              aria-label={item.label}
               aria-current={ativo ? "page" : undefined}
               className={cn(
                 "relative flex h-11 items-center gap-3 rounded-xl px-[14px] text-sm font-medium transition-colors",

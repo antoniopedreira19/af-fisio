@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarFisioterapeutaPorId } from "@/modules/therapists/server/fisioterapeuta-queries";
+import { ehUuid } from "@/lib/utils";
 
 import { FormularioFisioterapeuta } from "../../formulario-fisioterapeuta";
 
@@ -20,6 +21,7 @@ export default async function EditarFisioPage({
   }
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const fisio = await buscarFisioterapeutaPorId(id);
   if (!fisio) notFound();
 

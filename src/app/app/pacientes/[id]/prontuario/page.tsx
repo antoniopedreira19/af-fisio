@@ -9,6 +9,7 @@ import { listarEvolucoesDoPaciente } from "@/modules/clinical/server/evolucao-qu
 import { listarConsultasDoPaciente } from "@/modules/scheduling/server/consulta-queries";
 import { temAcessoAoProntuario } from "@/modules/clinical/domain/acesso-prontuario";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ehUuid } from "@/lib/utils";
 
 import { EditorProntuario } from "./editor-prontuario";
 import { TimelineEvolucoes } from "./timeline-evolucoes";
@@ -24,6 +25,7 @@ export default async function ProntuarioPage({
   if (!sessao) redirect("/login");
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const paciente = await buscarPacientePorId(id);
   if (!paciente) notFound();
 

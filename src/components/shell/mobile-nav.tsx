@@ -99,6 +99,7 @@ export function MobileNav({ sessao }: { sessao: SessaoShell }) {
               <SheetClose asChild key={item.href}>
                 <Link
                   href={item.href}
+                  prefetch={false}
                   className={cn(
                     "flex h-12 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium",
                     ativo

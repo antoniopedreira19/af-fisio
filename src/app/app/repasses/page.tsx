@@ -15,6 +15,7 @@ import {
   listarConfiguracoesRepasse,
 } from "@/modules/payouts/server/fechamento-queries";
 import { formatarMoeda } from "@/lib/money";
+import { formatarDataCurta } from "@/lib/data-br";
 import { cn } from "@/lib/utils";
 
 import { SeletorMes } from "./seletor-mes";
@@ -135,7 +136,7 @@ export default async function RepassesPage({
                       {turnos.map((l) => (
                         <tr key={l.origem_id}>
                           <td className="px-3 py-2">
-                            {new Date(l.data_referencia).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+                            {formatarDataCurta(l.data_referencia)}
                           </td>
                           <td className="px-3 py-2 font-medium">{formatarMoeda(Number(l.repasse_dono))}</td>
                         </tr>
@@ -168,7 +169,7 @@ export default async function RepassesPage({
                       {consultas.map((l) => (
                         <tr key={l.origem_id} className={cn(!l.pago && "opacity-60")}>
                           <td className="px-3 py-2">
-                            {new Date(l.data_referencia).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+                            {formatarDataCurta(l.data_referencia)}
                           </td>
                           <td className="px-3 py-2">{l.paciente_nome ?? "—"}</td>
                           <td className="px-3 py-2 text-right">{formatarMoeda(Number(l.valor_cobrado))}</td>

@@ -21,6 +21,7 @@ import { listarPagamentosDoPaciente } from "@/modules/billing/server/pagamento-q
 import { listarCreditosDisponiveis } from "@/modules/billing/server/credito-queries";
 import { formatarDataHora } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
+import { ehUuid } from "@/lib/utils";
 
 import { DialogArquivar } from "./dialog-arquivar";
 import { listarPacotesDoPaciente } from "@/modules/packages/server/pacote-queries";
@@ -47,6 +48,7 @@ export default async function PacienteDetalhePage({
   }
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const paciente = await buscarPacientePorId(id);
   if (!paciente) notFound();
 

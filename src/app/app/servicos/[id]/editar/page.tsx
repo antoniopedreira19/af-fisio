@@ -4,6 +4,7 @@ import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarServicoPorId } from "@/modules/services/server/servico-queries";
+import { ehUuid } from "@/lib/utils";
 
 import { FormularioServico } from "../../formulario-servico";
 
@@ -21,6 +22,7 @@ export default async function EditarServicoPage({
   }
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const servico = await buscarServicoPorId(id);
   if (!servico) notFound();
 

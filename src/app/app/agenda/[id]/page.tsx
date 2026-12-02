@@ -23,6 +23,7 @@ import { buscarEvolucaoDaConsulta } from "@/modules/clinical/server/evolucao-que
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatarDataHora } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
+import { ehUuid } from "@/lib/utils";
 
 import { AcoesConsulta } from "./acoes-consulta";
 import { CardFinanceiro } from "./card-financeiro";
@@ -38,6 +39,7 @@ export default async function ConsultaDetalhePage({
   if (!sessao) redirect("/login");
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const consulta = await buscarConsultaPorId(id);
   if (!consulta) notFound();
 

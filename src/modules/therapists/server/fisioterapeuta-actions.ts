@@ -68,6 +68,8 @@ export async function criarFisioterapeuta(
         email: dados.email,
         telefone: dados.telefone,
         user_id: dados.user_id,
+        valor_turno: dados.valor_turno,
+        percentual_consulta: dados.percentual_consulta,
         criado_por: auth.sessao.usuarioId,
         atualizado_por: auth.sessao.usuarioId,
       })
@@ -125,6 +127,8 @@ export async function atualizarFisioterapeuta(
       email: dados.email,
       telefone: dados.telefone,
       user_id: dados.user_id,
+      valor_turno: dados.valor_turno,
+      percentual_consulta: dados.percentual_consulta,
       atualizado_por: auth.sessao.usuarioId,
     })
     .eq("id", dados.id)

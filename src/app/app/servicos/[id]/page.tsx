@@ -15,6 +15,7 @@ import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarServicoPorId } from "@/modules/services/server/servico-queries";
 import { formatarMoeda } from "@/lib/money";
+import { ehUuid } from "@/lib/utils";
 
 import { DialogArquivarServico } from "./dialog-arquivar";
 
@@ -30,6 +31,7 @@ export default async function ServicoDetalhePage({
   }
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const servico = await buscarServicoPorId(id);
   if (!servico) notFound();
 

@@ -5,6 +5,7 @@ import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarPacientePorId } from "@/modules/patients/server/paciente-queries";
 import { listarFisioterapeutas } from "@/modules/therapists/server/fisioterapeuta-queries";
+import { ehUuid } from "@/lib/utils";
 
 import { FormularioPaciente } from "../../formulario-paciente";
 
@@ -22,6 +23,7 @@ export default async function EditarPacientePage({
   }
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const paciente = await buscarPacientePorId(id);
   if (!paciente) notFound();
 

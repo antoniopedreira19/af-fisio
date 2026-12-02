@@ -14,6 +14,7 @@ import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarFisioterapeutaPorId } from "@/modules/therapists/server/fisioterapeuta-queries";
+import { ehUuid } from "@/lib/utils";
 
 import { DialogArquivarFisio } from "./dialog-arquivar";
 
@@ -29,6 +30,7 @@ export default async function FisioDetalhePage({
   }
 
   const { id } = await params;
+  if (!ehUuid(id)) notFound();
   const fisio = await buscarFisioterapeutaPorId(id);
   if (!fisio) notFound();
 
