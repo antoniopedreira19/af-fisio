@@ -95,7 +95,7 @@ function limitesDoDiaBR(data_iso: string): { inicio: string; fim: string } {
   return { inicio, fim };
 }
 
-const CONSULTA_EXPANDIDA_SELECT = `
+export const CONSULTA_EXPANDIDA_SELECT = `
   *,
   paciente:pacientes!consultas_paciente_id_fkey (id, nome_completo, telefone),
   servico:servicos!consultas_servico_id_fkey (id, nome, duracao_minutos, preco),
