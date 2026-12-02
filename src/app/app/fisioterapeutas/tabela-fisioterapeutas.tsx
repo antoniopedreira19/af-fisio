@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatarMoeda } from "@/lib/money";
+import { formatarTelefone } from "@/lib/telefone";
 import type { Fisioterapeuta } from "@/modules/therapists/domain/fisioterapeuta-types";
 
 export function TabelaFisioterapeutas({
@@ -49,7 +50,7 @@ export function TabelaFisioterapeutas({
                 <div className="flex flex-col">
                   {f.email ? <span className="truncate">{f.email}</span> : null}
                   {f.telefone ? (
-                    <span className="tabular-nums text-xs">{f.telefone}</span>
+                    <span className="tabular-nums text-xs">{formatarTelefone(f.telefone)}</span>
                   ) : null}
                   {!f.email && !f.telefone ? "—" : null}
                 </div>

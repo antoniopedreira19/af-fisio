@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { KpiCard } from "@/components/shell/kpi-card";
 import { formatarMoeda } from "@/lib/money";
+import { formatarTelefone } from "@/lib/telefone";
 import type { Fisioterapeuta } from "@/modules/therapists/domain/fisioterapeuta-types";
 import type { KpisFisio } from "@/modules/therapists/server/fisioterapeuta-kpis";
 
@@ -64,7 +65,7 @@ export function AbaVisaoGeralFisio({
               valor={fisio.registro_profissional ?? "—"}
             />
             <Linha rotulo="E-mail" valor={fisio.email ?? "—"} />
-            <Linha rotulo="Telefone" valor={fisio.telefone ?? "—"} />
+            <Linha rotulo="Telefone" valor={formatarTelefone(fisio.telefone)} />
             <Linha
               rotulo="Login no sistema"
               valor={fisio.user_id ? "Vinculado" : "Sem acesso"}

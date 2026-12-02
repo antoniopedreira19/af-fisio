@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { criarConsulta } from "@/modules/scheduling/server/consulta-actions";
 import { formatarMoeda } from "@/lib/money";
+import { formatarTelefone } from "@/lib/telefone";
 import { turnoDoHorario, type Turno } from "@/modules/schedule/domain/turno";
 
 type Props = {
@@ -108,7 +109,7 @@ export function FormularioNovaConsulta({
           <SelectContent>
             {pacientes.map((p) => (
               <SelectItem key={p.id} value={p.id}>
-                {p.nome} · {p.telefone}
+                {p.nome} · {formatarTelefone(p.telefone)}
               </SelectItem>
             ))}
           </SelectContent>

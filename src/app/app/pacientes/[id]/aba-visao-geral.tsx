@@ -9,7 +9,8 @@ import {
 } from "@/components/ui/card";
 import { KpiCard } from "@/components/shell/kpi-card";
 import { formatarMoeda } from "@/lib/money";
-import { formatarDataHora } from "@/lib/data-br";
+import { formatarDataHora, formatarDataCurta } from "@/lib/data-br";
+import { formatarTelefone } from "@/lib/telefone";
 import type { Paciente } from "@/modules/patients/domain/paciente-types";
 import type { KpisPaciente } from "@/modules/patients/server/paciente-kpis";
 
@@ -73,19 +74,19 @@ export function AbaVisaoGeralPaciente({
             <CardTitle className="text-base">Dados pessoais</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <Linha rotulo="Telefone" valor={paciente.telefone} />
+            <Linha rotulo="Telefone" valor={formatarTelefone(paciente.telefone)} />
             <Linha rotulo="E-mail" valor={paciente.email ?? "—"} />
             <Linha rotulo="CPF" valor={formatarCpf(paciente.cpf)} />
             <Linha
               rotulo="Nascimento"
-              valor={paciente.data_nascimento ?? "—"}
+              valor={paciente.data_nascimento ? formatarDataCurta(paciente.data_nascimento) : "—"}
             />
             {paciente.nome_responsavel ? (
               <>
                 <Linha rotulo="Responsável" valor={paciente.nome_responsavel} />
                 <Linha
                   rotulo="Tel. responsável"
-                  valor={paciente.telefone_responsavel ?? "—"}
+                  valor={formatarTelefone(paciente.telefone_responsavel)}
                 />
               </>
             ) : null}

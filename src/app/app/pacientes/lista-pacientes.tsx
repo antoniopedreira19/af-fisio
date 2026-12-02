@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatarTelefone } from "@/lib/telefone";
 import type { Paciente } from "@/modules/patients/domain/paciente-types";
 
 function formatarCpf(cpf: string | null): string | null {
@@ -105,7 +106,7 @@ export function ListaPacientes({
                 >
                   <TableCell className="font-medium">{p.nome_completo}</TableCell>
                   <TableCell className="tabular-nums text-muted-foreground">
-                    {p.telefone}
+                    {formatarTelefone(p.telefone)}
                   </TableCell>
                   <TableCell className="tabular-nums text-muted-foreground">
                     {p.cpf ? formatarCpf(p.cpf) : "—"}

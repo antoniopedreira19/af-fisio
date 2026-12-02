@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { criarPacote } from "@/modules/packages/server/pacote-actions";
 import { formatarMoeda } from "@/lib/money";
+import { formatarTelefone } from "@/lib/telefone";
 import {
   DIAS_SEMANA,
   gerarDatasRecorrentes,
@@ -157,7 +158,7 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
             <SelectContent>
               {pacientes.map((p) => (
                 <SelectItem key={p.id} value={p.id}>
-                  {p.nome} · {p.telefone}
+                  {p.nome} · {formatarTelefone(p.telefone)}
                 </SelectItem>
               ))}
             </SelectContent>

@@ -23,6 +23,7 @@ import { buscarEvolucaoDaConsulta } from "@/modules/clinical/server/evolucao-que
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatarDataHora } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
+import { formatarTelefone } from "@/lib/telefone";
 import { ehUuid } from "@/lib/utils";
 
 import { AcoesConsulta } from "./acoes-consulta";
@@ -112,7 +113,7 @@ export default async function ConsultaDetalhePage({
               />
               <Linha
                 rotulo="Telefone"
-                valor={consulta.paciente?.telefone ?? "—"}
+                valor={formatarTelefone(consulta.paciente?.telefone)}
               />
               <Linha rotulo="Serviço" valor={consulta.servico?.nome ?? "—"} />
               <Linha
