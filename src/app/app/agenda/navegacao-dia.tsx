@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 
 function dataHojeBR(): string {
   const agora = new Date();
@@ -52,15 +52,12 @@ export function NavegacaoDia({ dataAtual }: { dataAtual: string }) {
       >
         <ChevronRight className="size-4" />
       </Button>
-      <div className="relative">
-        <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="date"
-          value={dataAtual}
-          onChange={(e) => e.target.value && ir(e.target.value)}
-          className="pl-9"
-        />
-      </div>
+      <DatePicker
+        value={dataAtual}
+        onChange={(iso) => iso && ir(iso)}
+        aria-label="Escolher data da agenda"
+        className="w-[180px]"
+      />
     </div>
   );
 }

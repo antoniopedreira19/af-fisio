@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DateTimePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -322,6 +323,7 @@ function DialogRemarcar({
   onDone: () => void;
 }) {
   const [pending, startTransition] = useTransition();
+  const [inicioEm, setInicioEm] = useState(consulta.inicio_em.slice(0, 16));
 
   function handleSubmit(fd: FormData) {
     fd.set("id", consulta.id);
@@ -348,12 +350,12 @@ function DialogRemarcar({
         <form action={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="inicio_em">Novo início</Label>
-            <Input
+            <DateTimePicker
               id="inicio_em"
               name="inicio_em"
-              type="datetime-local"
+              value={inicioEm}
+              onChange={setInicioEm}
               required
-              defaultValue={consulta.inicio_em.slice(0, 16)}
             />
           </div>
           <div className="space-y-1.5">

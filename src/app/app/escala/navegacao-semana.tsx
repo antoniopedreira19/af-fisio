@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 
 function dataSegundaFeira(iso: string): string {
   const d = new Date(`${iso}T12:00:00-03:00`);
@@ -47,15 +48,12 @@ export function NavegacaoSemana({ semanaAtual }: { semanaAtual: string }) {
       <Button variant="outline" size="icon" onClick={() => navegar(adicionarDias(semanaAtual, 7))}>
         <ChevronRight className="size-4" />
       </Button>
-      <div className="relative">
-        <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          type="date"
-          value={semanaAtual}
-          onChange={(e) => navegar(dataSegundaFeira(e.target.value))}
-          className="h-9 rounded-md border border-input bg-background pl-9 pr-3 text-sm"
-        />
-      </div>
+      <DatePicker
+        value={semanaAtual}
+        onChange={(iso) => iso && navegar(dataSegundaFeira(iso))}
+        aria-label="Escolher semana"
+        className="w-[180px]"
+      />
     </div>
   );
 }

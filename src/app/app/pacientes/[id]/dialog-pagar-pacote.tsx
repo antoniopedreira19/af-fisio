@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -115,12 +116,7 @@ export function DialogPagarPacote({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="data">Recebido em</Label>
-            <Input
-              id="data"
-              type="date"
-              value={data}
-              onChange={(e) => setData(e.target.value)}
-            />
+            <DatePicker id="data" value={data} onChange={setData} max={new Date().toISOString().slice(0, 10)} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="obs">Observação (opcional)</Label>

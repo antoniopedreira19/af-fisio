@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker, DateTimePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -243,12 +244,7 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="dataInicio">A partir de</Label>
-            <Input
-              id="dataInicio"
-              type="date"
-              value={dataInicio}
-              onChange={(e) => setDataInicio(e.target.value)}
-            />
+            <DatePicker id="dataInicio" value={dataInicio} onChange={setDataInicio} />
           </div>
         </div>
         <Button type="button" variant="outline" onClick={gerar}>
@@ -276,10 +272,10 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
                 <span className="w-14 shrink-0 text-xs text-muted-foreground">
                   #{i + 1}
                 </span>
-                <Input
-                  type="datetime-local"
+                <DateTimePicker
                   value={s}
-                  onChange={(e) => atualizarSessao(i, e.target.value)}
+                  onChange={(v) => atualizarSessao(i, v)}
+                  className="flex-1"
                 />
                 <button
                   type="button"

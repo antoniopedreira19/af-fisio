@@ -4,6 +4,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -34,11 +35,11 @@ export function FiltrosFinanceiro({ pacienteNome }: { pacienteNome: string }) {
     <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 shadow-sm sm:grid-cols-4">
       <div className="space-y-1.5">
         <Label htmlFor="de">De</Label>
-        <Input id="de" type="date" value={de} onChange={(e) => setDe(e.target.value)} />
+        <DatePicker id="de" value={de} onChange={setDe} max={ate || undefined} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="ate">Até</Label>
-        <Input id="ate" type="date" value={ate} onChange={(e) => setAte(e.target.value)} />
+        <DatePicker id="ate" value={ate} onChange={setAte} min={de || undefined} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="paciente">Paciente</Label>

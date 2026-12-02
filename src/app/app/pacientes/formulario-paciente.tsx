@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Paciente } from "@/modules/patients/domain/paciente-types";
@@ -28,6 +29,8 @@ export function FormularioPaciente(props: Props) {
   );
 
   const p = props.modo === "editar" ? props.paciente : null;
+  const [dataNascimento, setDataNascimento] = useState(p?.data_nascimento ?? "");
+  const hojeIso = new Date().toISOString().slice(0, 10);
 
   function handleSubmit(formData: FormData) {
     setErros({});
@@ -93,13 +96,19 @@ export function FormularioPaciente(props: Props) {
         erros={erros.cpf}
         placeholder="000.000.000-00"
       />
-      <Campo
-        label="Data de nascimento"
-        name="data_nascimento"
-        type="date"
-        defaultValue={p?.data_nascimento ?? ""}
-        erros={erros.data_nascimento}
-      />
+      <div className="space-y-1.5">
+        <Label htmlFor="data_nascimento">Data de nascimento</Label>
+        <DatePicker
+          id="data_nascimento"
+          name="data_nascimento"
+          value={dataNascimento}
+          onChange={setDataNascimento}
+          max={hojeIso}
+        />
+        {erros.data_nascimento?.length ? (
+          <p className="text-sm text-destructive">{erros.data_nascimento[0]}</p>
+        ) : null}
+      </div>
 
       <fieldset className="rounded-lg border border-border p-4 space-y-3">
         <legend className="px-1 text-sm font-medium">

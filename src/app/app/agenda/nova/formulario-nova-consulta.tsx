@@ -7,6 +7,7 @@ import { CalendarCheck, Percent } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DateTimePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -154,13 +155,12 @@ export function FormularioNovaConsulta({
 
       <div className="space-y-1.5">
         <Label htmlFor="inicio_em">Início *</Label>
-        <Input
+        <DateTimePicker
           id="inicio_em"
           name="inicio_em"
-          type="datetime-local"
-          required
           value={inicioEm}
-          onChange={(e) => setInicioEm(e.target.value)}
+          onChange={setInicioEm}
+          required
         />
         {erros.inicio_em ? (
           <p className="text-sm text-destructive">{erros.inicio_em[0]}</p>
