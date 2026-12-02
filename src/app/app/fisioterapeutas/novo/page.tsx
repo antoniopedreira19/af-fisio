@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 
@@ -16,8 +17,16 @@ export default async function NovoFisioterapeutaPage() {
 
   return (
     <>
-      <Topbar titulo="Novo fisioterapeuta" />
-      <main className="mx-auto w-full max-w-xl p-4 sm:p-6 lg:p-8">
+      <Topbar
+        antes={
+          <BotaoVoltar
+            href="/app/fisioterapeutas"
+            rotulo="Voltar para fisioterapeutas"
+          />
+        }
+        titulo="Novo fisioterapeuta"
+      />
+      <main className="mx-auto w-full p-4 sm:p-6 lg:p-8">
         <FormularioFisioterapeuta modo="criar" />
       </main>
     </>

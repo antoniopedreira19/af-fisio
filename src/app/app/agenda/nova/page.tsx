@@ -51,10 +51,9 @@ export default async function NovaConsultaPage({
       <Topbar
         antes={<BotaoVoltar href="/app/agenda" rotulo="Voltar para a agenda" />}
         titulo={modo === "pacote" ? "Novo pacote" : "Nova consulta"}
-        descricao="Preencha os dados abaixo."
         acoes={podeCriarPacote ? <ToggleModoCriacao modoAtual={modo} /> : null}
       />
-      <main className="mx-auto w-full max-w-3xl p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full p-4 sm:p-6 lg:p-8">
         {modo === "pacote" && podeCriarPacote ? (
           <FormularioPacote
             pacientes={pacientes.map((p) => ({

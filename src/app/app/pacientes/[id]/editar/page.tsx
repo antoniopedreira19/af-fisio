@@ -36,7 +36,7 @@ export default async function EditarPacientePage({
         antes={<BotaoVoltar href={`/app/pacientes/${paciente.id}`} rotulo="Voltar para o paciente" />}
         titulo={`Editar ${paciente.nome_completo}`}
       />
-      <main className="mx-auto w-full max-w-3xl p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full p-4 sm:p-6 lg:p-8">
         <FormularioPaciente modo="editar" paciente={paciente} fisioterapeutas={fisioOptions} />
       </main>
     </>

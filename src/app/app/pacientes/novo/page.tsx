@@ -26,7 +26,7 @@ export default async function NovoPacientePage() {
         titulo="Novo paciente"
         descricao="Nome e telefone são obrigatórios; demais campos são opcionais."
       />
-      <main className="mx-auto w-full max-w-3xl p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full p-4 sm:p-6 lg:p-8">
         <FormularioPaciente modo="criar" fisioterapeutas={fisioOptions} />
       </main>
     </>

@@ -32,7 +32,7 @@ export default async function EditarServicoPage({
         antes={<BotaoVoltar href={`/app/servicos/${servico.id}`} rotulo="Voltar para o serviço" />}
         titulo={`Editar ${servico.nome}`}
       />
-      <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full p-4 sm:p-6 lg:p-8">
         <FormularioServico modo="editar" servico={servico} />
       </main>
     </>

@@ -3,10 +3,29 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Plus, X } from "lucide-react";
+import {
+  CalendarRange,
+  Hash,
+  NotebookText,
+  Package,
+  Plus,
+  User,
+  Wand2,
+  Wrench,
+  X,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { DatePicker, DateTimePicker } from "@/components/ui/date-picker";
+import {
+  FormActions,
+  FormCard,
+  FormCardBody,
+  FormCardHeader,
+  FormHint,
+  FormSection,
+  FormSectionDivider,
+} from "@/components/shell/form-card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -142,197 +161,258 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
         e.preventDefault();
         handleSubmit();
       }}
-      className="space-y-5"
       noValidate
     >
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Dados básicos
-        </h3>
-        <div className="space-y-1.5">
-          <Label>Paciente *</Label>
-          <Select value={pacienteId} onValueChange={setPacienteId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Selecione o paciente" />
-            </SelectTrigger>
-            <SelectContent>
-              {pacientes.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.nome} · {formatarTelefone(p.telefone)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {erros.paciente_id ? (
-            <p className="text-sm text-destructive">{erros.paciente_id[0]}</p>
-          ) : null}
-        </div>
-        <div className="space-y-1.5">
-          <Label>Serviço *</Label>
-          <Select value={servicoId} onValueChange={setServicoId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Selecione o serviço" />
-            </SelectTrigger>
-            <SelectContent>
-              {servicos.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.nome} · {s.duracao} min · {formatarMoeda(s.preco)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-1.5">
-          <Label>Fisioterapeuta (opcional)</Label>
-          <Select value={fisioId} onValueChange={setFisioId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Atribuir depois" />
-            </SelectTrigger>
-            <SelectContent>
-              {fisios.map((f) => (
-                <SelectItem key={f.id} value={f.id}>
-                  {f.nome}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="quantidade">Quantidade de sessões *</Label>
-          <Input
-            id="quantidade"
-            type="number"
-            min="1"
-            max="500"
-            value={quantidade}
-            onChange={(e) => setQuantidade(e.target.value)}
-          />
-        </div>
-      </section>
-
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Gerador de datas
-        </h3>
-        <div className="space-y-1.5">
-          <Label>Dias da semana</Label>
-          <div className="flex flex-wrap gap-2">
-            {DIAS_SEMANA.map((d) => (
-              <button
-                type="button"
-                key={d}
-                onClick={() => alternarDia(d)}
-                className={
-                  diasSelecionados.includes(d)
-                    ? "rounded-md border border-primary bg-primary/10 px-3 py-1 text-sm font-medium text-primary"
-                    : "rounded-md border border-border bg-card px-3 py-1 text-sm text-muted-foreground hover:bg-muted/50"
-                }
-              >
-                {ROTULO_DIA[d]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="horario">Horário</Label>
-            <Input
-              id="horario"
-              type="time"
-              value={horario}
-              onChange={(e) => setHorario(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="dataInicio">A partir de</Label>
-            <DatePicker id="dataInicio" value={dataInicio} onChange={setDataInicio} />
-          </div>
-        </div>
-        <Button type="button" variant="outline" onClick={gerar}>
-          Gerar datas
-        </Button>
-      </section>
-
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Sessões ({sessoes.length} / {quantidade})
-          </h3>
-          <Button type="button" size="sm" variant="ghost" onClick={adicionarSessao}>
-            <Plus className="size-4" /> Adicionar linha
-          </Button>
-        </div>
-        {sessoes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Clique em &quot;Gerar datas&quot; ou &quot;Adicionar linha&quot;.
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {sessoes.map((s, i) => (
-              <li key={i} className="flex items-center gap-2">
-                <span className="w-14 shrink-0 text-xs text-muted-foreground">
-                  #{i + 1}
-                </span>
-                <DateTimePicker
-                  value={s}
-                  onChange={(v) => atualizarSessao(i, v)}
-                  className="flex-1"
-                />
-                <button
-                  type="button"
-                  onClick={() => removerSessao(i)}
-                  aria-label="Remover sessão"
-                  className="text-rose-700 hover:text-rose-900"
-                >
-                  <X className="size-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {!quantidadeOk && sessoes.length > 0 ? (
-          <p className="text-sm text-amber-700">
-            A quantidade informada ({quantidade}) não bate com o número de
-            sessões ({sessoes.length}).
-          </p>
-        ) : null}
-      </section>
-
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Observação (opcional)
-        </h3>
-        <textarea
-          rows={2}
-          value={observacao}
-          onChange={(e) => setObservacao(e.target.value)}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+      <FormCard max="md">
+        <FormCardHeader
+          icone={Package}
+          titulo="Novo pacote"
+          descricao="Crie um bloco de sessões recorrentes com cobrança única."
         />
-        <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
-          <span className="text-muted-foreground">
-            {quantidade} sessões × {formatarMoeda(servicoSel?.preco ?? 0)}
-          </span>
-          <span className="text-lg font-semibold">{formatarMoeda(total)}</span>
-        </div>
-      </section>
+        <FormCardBody>
+          <FormSection
+            icone={User}
+            titulo="Dados básicos"
+            descricao="Paciente, serviço e quem vai atender."
+          >
+            <div className="space-y-1.5">
+              <Label>
+                Paciente <span className="text-destructive">*</span>
+              </Label>
+              <Select value={pacienteId} onValueChange={setPacienteId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o paciente" />
+                </SelectTrigger>
+                <SelectContent>
+                  {pacientes.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.nome} · {formatarTelefone(p.telefone)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {erros.paciente_id ? (
+                <p className="text-sm text-destructive">{erros.paciente_id[0]}</p>
+              ) : null}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>
+                  Serviço <span className="text-destructive">*</span>
+                </Label>
+                <Select value={servicoId} onValueChange={setServicoId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o serviço" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {servicos.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.nome} · {formatarMoeda(s.preco)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Fisioterapeuta</Label>
+                <Select value={fisioId} onValueChange={setFisioId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Atribuir depois" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {fisios.map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="quantidade">
+                Quantidade de sessões <span className="text-destructive">*</span>
+              </Label>
+              <div className="relative sm:w-40">
+                <Input
+                  id="quantidade"
+                  type="number"
+                  min="1"
+                  max="500"
+                  value={quantidade}
+                  onChange={(e) => setQuantidade(e.target.value)}
+                  className="pl-9"
+                />
+                <Hash className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              </div>
+            </div>
+          </FormSection>
 
-      <div className="flex gap-2 pt-2">
-        <Button
-          type="submit"
-          disabled={pending || !pacienteId || !servicoId || !quantidadeOk}
-          aria-busy={pending}
-        >
-          {pending ? "Criando..." : "Criar pacote e sessões"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => router.back()}
-          disabled={pending}
-        >
-          Cancelar
-        </Button>
-      </div>
+          <FormSectionDivider />
+
+          <FormSection
+            icone={Wand2}
+            titulo="Gerador de datas"
+            descricao="Escolha dias da semana e horário; geramos a grade pra você."
+          >
+            <div className="space-y-1.5">
+              <Label>Dias da semana</Label>
+              <div className="flex flex-wrap gap-2">
+                {DIAS_SEMANA.map((d) => (
+                  <button
+                    type="button"
+                    key={d}
+                    onClick={() => alternarDia(d)}
+                    className={
+                      diasSelecionados.includes(d)
+                        ? "rounded-md border border-primary bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary"
+                        : "rounded-md border border-border bg-card px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted/50"
+                    }
+                  >
+                    {ROTULO_DIA[d]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="horario">Horário</Label>
+                <Input
+                  id="horario"
+                  type="time"
+                  value={horario}
+                  onChange={(e) => setHorario(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="dataInicio">A partir de</Label>
+                <DatePicker id="dataInicio" value={dataInicio} onChange={setDataInicio} />
+              </div>
+            </div>
+            <Button type="button" variant="outline" onClick={gerar}>
+              <Wand2 className="size-4" /> Gerar datas
+            </Button>
+          </FormSection>
+
+          <FormSectionDivider />
+
+          <FormSection
+            icone={CalendarRange}
+            titulo={`Sessões · ${sessoes.length} de ${quantidade || 0}`}
+            descricao="Ajuste individualmente ou adicione linhas extras."
+          >
+            {sessoes.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-sm text-muted-foreground">
+                Nenhuma sessão ainda. Clique em{" "}
+                <strong className="text-foreground">Gerar datas</strong> acima.
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {sessoes.map((s, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <span className="w-10 shrink-0 text-xs font-medium text-muted-foreground">
+                      #{i + 1}
+                    </span>
+                    <DateTimePicker
+                      value={s}
+                      onChange={(v) => atualizarSessao(i, v)}
+                      className="flex-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removerSessao(i)}
+                      aria-label="Remover sessão"
+                      className="rounded-md p-1.5 text-rose-700 hover:bg-rose-50 hover:text-rose-900"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex items-center justify-between">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={adicionarSessao}
+              >
+                <Plus className="size-4" /> Adicionar linha
+              </Button>
+              {!quantidadeOk && sessoes.length > 0 ? (
+                <p className="text-xs text-amber-700">
+                  Quantidade informada ({quantidade}) não bate com {sessoes.length} sessões.
+                </p>
+              ) : null}
+            </div>
+          </FormSection>
+
+          <FormSectionDivider />
+
+          <FormSection
+            icone={NotebookText}
+            titulo="Observação"
+            descricao="Opcional — pode registrar combinados internos."
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="observacao" className="sr-only">
+                Observação
+              </Label>
+              <textarea
+                id="observacao"
+                rows={2}
+                value={observacao}
+                onChange={(e) => setObservacao(e.target.value)}
+                placeholder="Ex: desconto negociado por indicação."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+          </FormSection>
+
+          <div className="rounded-xl border border-border bg-muted/30 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <div className="flex items-center gap-2">
+                <Wrench className="size-4 text-muted-foreground" />
+                <span className="text-muted-foreground">
+                  {quantidade || 0} sessões × {formatarMoeda(servicoSel?.preco ?? 0)}
+                </span>
+              </div>
+              <div className="text-right">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Total do pacote
+                </div>
+                <div className="text-xl font-semibold">{formatarMoeda(total)}</div>
+              </div>
+            </div>
+            {!pacienteId || !servicoId ? (
+              <FormHint>
+                Complete paciente e serviço para habilitar o cadastro.
+              </FormHint>
+            ) : !quantidadeOk ? (
+              <FormHint>
+                Gere ou ajuste as sessões até bater com a quantidade informada.
+              </FormHint>
+            ) : null}
+          </div>
+        </FormCardBody>
+        <FormActions>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={pending}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="submit"
+            disabled={pending || !pacienteId || !servicoId || !quantidadeOk}
+            aria-busy={pending}
+          >
+            {pending ? "Criando…" : "Criar pacote e sessões"}
+          </Button>
+        </FormActions>
+      </FormCard>
     </form>
   );
 }

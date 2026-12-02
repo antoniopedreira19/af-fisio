@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { BotaoVoltar } from "@/components/shell/botao-voltar";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarFisioterapeutaPorId } from "@/modules/therapists/server/fisioterapeuta-queries";
@@ -27,8 +28,16 @@ export default async function EditarFisioPage({
 
   return (
     <>
-      <Topbar titulo={`Editar ${fisio.nome_completo}`} />
-      <main className="mx-auto w-full max-w-xl p-4 sm:p-6 lg:p-8">
+      <Topbar
+        antes={
+          <BotaoVoltar
+            href={`/app/fisioterapeutas/${fisio.id}`}
+            rotulo="Voltar para o fisioterapeuta"
+          />
+        }
+        titulo={`Editar ${fisio.nome_completo}`}
+      />
+      <main className="mx-auto w-full p-4 sm:p-6 lg:p-8">
         <FormularioFisioterapeuta modo="editar" fisioterapeuta={fisio} />
       </main>
     </>

@@ -21,7 +21,7 @@ export default async function NovoServicoPage() {
         antes={<BotaoVoltar href="/app/servicos" rotulo="Voltar para serviços" />}
         titulo="Novo serviço"
       />
-      <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 lg:p-8">
+      <main className="mx-auto w-full p-4 sm:p-6 lg:p-8">
         <FormularioServico modo="criar" />
       </main>
     </>
