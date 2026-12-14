@@ -1133,6 +1133,32 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      editar_preco_pacote: {
+        Args: {
+          p_atualizado_por: string
+          p_novo_preco: number
+          p_pacote_id: string
+        }
+        Returns: {
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          fisioterapeuta_id: string | null
+          id: string
+          observacao: string | null
+          paciente_id: string
+          preco_por_sessao: number
+          quantidade_total: number
+          servico_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pacotes_sessao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       fechamento_do_mes: {
         Args: { p_ano: number; p_fisio: string; p_mes: number }
         Returns: {

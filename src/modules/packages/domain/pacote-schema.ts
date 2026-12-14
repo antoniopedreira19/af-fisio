@@ -22,6 +22,10 @@ export const pacoteSchemaCriar = z
       .optional()
       .or(z.literal("").transform(() => undefined)),
     quantidade_total: z.coerce.number().int().positive(),
+    preco_por_sessao: z.coerce
+      .number()
+      .positive("Preço por sessão precisa ser maior que zero.")
+      .max(99999999.99),
     observacao: z
       .string()
       .trim()
@@ -36,3 +40,13 @@ export const pacoteSchemaCriar = z
   });
 
 export type DadosPacoteCriar = z.infer<typeof pacoteSchemaCriar>;
+
+export const pacoteSchemaEditarPreco = z.object({
+  pacote_id: z.string().uuid(),
+  preco_por_sessao: z.coerce
+    .number()
+    .positive("Preço por sessão precisa ser maior que zero.")
+    .max(99999999.99),
+});
+
+export type DadosPacoteEditarPreco = z.infer<typeof pacoteSchemaEditarPreco>;

@@ -48,6 +48,7 @@ export default async function PacienteDetalhePage({
   const podeGerenciar = auth.sessao.capacidades.has("pacientes.gerenciar");
   const podeVerFinanceiro = auth.sessao.capacidades.has("cobrancas.ler");
   const podePagarPacote = auth.sessao.capacidades.has("pagamentos.gerenciar");
+  const podeGerenciarPacote = auth.sessao.capacidades.has("pacotes.gerenciar");
 
   const abasPermitidas = podeVerFinanceiro
     ? (["visao-geral", "consultas", "financeiro"] as const)
@@ -80,15 +81,17 @@ export default async function PacienteDetalhePage({
         ])
       : [null, null];
 
-  const [cobrancas, pagamentos, creditos, pacotes] =
+  const [cobrancas, pagamentos, creditos] =
     aba === "financeiro" && podeVerFinanceiro
       ? await Promise.all([
           listarCobrancasDoPaciente(id),
           listarPagamentosDoPaciente(id),
           listarCreditosDisponiveis(id),
-          listarPacotesDoPaciente(id),
         ])
-      : [[], [], [], []];
+      : [[], [], []];
+
+  const pacotes =
+    aba === "consultas" ? await listarPacotesDoPaciente(id) : [];
 
   const descritores: AbaDescritor[] = [
     { valor: "visao-geral", rotulo: "Visão geral", href: `/app/pacientes/${id}` },
@@ -147,16 +150,21 @@ export default async function PacienteDetalhePage({
           />
         ) : null}
 
-        {aba === "consultas" ? <AbaConsultas consultas={consultas} /> : null}
+        {aba === "consultas" ? (
+          <AbaConsultas
+            consultas={consultas}
+            pacotes={pacotes}
+            pacienteId={id}
+            podePagar={podePagarPacote}
+            podeGerenciar={podeGerenciarPacote}
+          />
+        ) : null}
 
         {aba === "financeiro" && podeVerFinanceiro ? (
           <AbaFinanceiro
             cobrancas={cobrancas}
             pagamentos={pagamentos}
             creditos={creditos}
-            pacotes={pacotes}
-            pacienteId={id}
-            podePagar={podePagarPacote}
           />
         ) : null}
       </main>

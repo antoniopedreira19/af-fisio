@@ -10,7 +10,10 @@ import { autorizar } from "@/modules/identity/server/carregar-sessao";
 import { buscarServicoPorId } from "@/modules/services/server/servico-queries";
 import { calcularFim } from "@/modules/scheduling/domain/conflito";
 
-import { pacoteSchemaCriar } from "../domain/pacote-schema";
+import {
+  pacoteSchemaCriar,
+  pacoteSchemaEditarPreco,
+} from "../domain/pacote-schema";
 import type { Pacote } from "../domain/pacote-types";
 import { listarCobrancasAbertasDoPacote } from "./pacote-queries";
 
@@ -97,7 +100,7 @@ export async function criarPacote(
         p_servico_id: dados.servico_id,
         p_fisioterapeuta_id: dados.fisioterapeuta_id ?? (null as unknown as string),
         p_quantidade_total: dados.quantidade_total,
-        p_preco_por_sessao: servico.preco,
+        p_preco_por_sessao: dados.preco_por_sessao,
         p_observacao: dados.observacao ?? (null as unknown as string),
         p_sessoes: sessoesPayload as unknown as never,
         p_criado_por: auth.sessao.usuarioId,
@@ -139,4 +142,69 @@ export async function obterCobrancasAbertasDoPacote(
   const auth = await autorizar("pagamentos.ler");
   if (!auth.ok) return [];
   return listarCobrancasAbertasDoPacote(pacote_id);
+}
+
+export async function editarPrecoPacote(
+  fd: FormData,
+): Promise<ResultadoAcao<Pacote>> {
+  const requestId = gerarRequestId();
+  const auth = await autorizar("pacotes.gerenciar");
+  if (!auth.ok) {
+    return erro<Pacote>(
+      auth.motivo === "sem_sessao" ? "nao_autenticado" : "sem_permissao",
+      "Você não tem permissão para editar pacotes.",
+      requestId,
+    );
+  }
+
+  const parsed = pacoteSchemaEditarPreco.safeParse(parseFormData(fd));
+  if (!parsed.success) {
+    return erroDeValidacao<Pacote>(parsed.error.issues, requestId);
+  }
+  const dados = parsed.data;
+
+  const supabase = await createSupabaseServerClient();
+  const { data: pacote, error } = await supabase.rpc("editar_preco_pacote", {
+    p_pacote_id: dados.pacote_id,
+    p_novo_preco: dados.preco_por_sessao,
+    p_atualizado_por: auth.sessao.usuarioId,
+  });
+
+  if (error) {
+    const msg = error.message ?? "";
+    if (msg.includes("preco_bloqueado_com_alocacao")) {
+      return erro<Pacote>(
+        "estado_invalido",
+        "Já há pagamento alocado em alguma sessão deste pacote. Estorne antes de editar o preço.",
+        requestId,
+      );
+    }
+    if (msg.includes("pacote_nao_encontrado")) {
+      return erro<Pacote>("nao_encontrado", "Pacote não encontrado.", requestId);
+    }
+    if (msg.includes("preco_invalido")) {
+      return erro<Pacote>(
+        "validacao",
+        "Preço informado é inválido.",
+        requestId,
+      );
+    }
+    if (msg.includes("sem_permissao")) {
+      return erro<Pacote>(
+        "sem_permissao",
+        "Você não tem permissão para editar pacotes.",
+        requestId,
+      );
+    }
+    console.error(`[req_id=${requestId}] editarPrecoPacote RPC`, error);
+    return erro<Pacote>(
+      "erro_interno",
+      `Erro ao editar preço do pacote. Código: ${requestId}.`,
+      requestId,
+    );
+  }
+
+  revalidatePath(`/app/pacientes/${(pacote as unknown as Pacote).paciente_id}`);
+  revalidatePath("/app/agenda");
+  return { ok: true as const, dados: pacote as unknown as Pacote };
 }

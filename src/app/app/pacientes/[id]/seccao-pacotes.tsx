@@ -9,6 +9,7 @@ import { formatarDataHora } from "@/lib/data-br";
 import { cn } from "@/lib/utils";
 
 import { BotaoPagarPacote } from "./botao-pagar-pacote";
+import { BotaoEditarPrecoPacote } from "./botao-editar-preco-pacote";
 
 const CORES_STATUS: Record<string, string> = {
   ativo: "bg-sky-100 text-sky-800 border-sky-200",
@@ -20,10 +21,12 @@ export function SeccaoPacotes({
   pacotes,
   pacienteId,
   podePagar,
+  podeGerenciar,
 }: {
   pacotes: PacoteExpandido[];
   pacienteId: string;
   podePagar: boolean;
+  podeGerenciar: boolean;
 }) {
   if (pacotes.length === 0) return null;
 
@@ -89,6 +92,13 @@ export function SeccaoPacotes({
 
               {podePagar && p.status !== "encerrado" ? (
                 <BotaoPagarPacote pacoteId={p.id} pacienteId={pacienteId} />
+              ) : null}
+              {podeGerenciar && p.status !== "encerrado" ? (
+                <BotaoEditarPrecoPacote
+                  pacoteId={p.id}
+                  precoAtual={Number(p.preco_por_sessao)}
+                  quantidadeTotal={p.quantidade_total}
+                />
               ) : null}
             </CardContent>
           </Card>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   CalendarRange,
+  CircleDollarSign,
   Hash,
   NotebookText,
   Package,
@@ -72,6 +73,8 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
   const [servicoId, setServicoId] = useState("");
   const [fisioId, setFisioId] = useState("");
   const [quantidade, setQuantidade] = useState<string>("5");
+  const [precoPorSessao, setPrecoPorSessao] = useState<string>("");
+  const [precoEditadoManualmente, setPrecoEditadoManualmente] = useState(false);
   const [observacao, setObservacao] = useState("");
 
   const [diasSelecionados, setDiasSelecionados] = useState<DiaSemana[]>([
@@ -89,11 +92,22 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
     () => servicos.find((s) => s.id === servicoId),
     [servicos, servicoId],
   );
+
+  useEffect(() => {
+    if (!servicoSel) return;
+    if (precoEditadoManualmente) return;
+    setPrecoPorSessao(servicoSel.preco.toFixed(2));
+  }, [servicoSel, precoEditadoManualmente]);
+
+  const precoNumero = useMemo(() => {
+    const n = Number(precoPorSessao.replace(",", "."));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }, [precoPorSessao]);
+
   const total = useMemo(() => {
     const q = Number(quantidade) || 0;
-    const p = servicoSel?.preco ?? 0;
-    return q * p;
-  }, [quantidade, servicoSel]);
+    return q * precoNumero;
+  }, [quantidade, precoNumero]);
 
   function alternarDia(d: DiaSemana) {
     setDiasSelecionados((xs) =>
@@ -132,6 +146,7 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
     fd.set("servico_id", servicoId);
     if (fisioId) fd.set("fisioterapeuta_id", fisioId);
     fd.set("quantidade_total", quantidade);
+    fd.set("preco_por_sessao", precoNumero.toFixed(2));
     if (observacao) fd.set("observacao", observacao);
     fd.set(
       "sessoes",
@@ -229,21 +244,56 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
                 </Select>
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="quantidade">
-                Quantidade de sessões <span className="text-destructive">*</span>
-              </Label>
-              <div className="relative sm:w-40">
-                <Input
-                  id="quantidade"
-                  type="number"
-                  min="1"
-                  max="500"
-                  value={quantidade}
-                  onChange={(e) => setQuantidade(e.target.value)}
-                  className="pl-9"
-                />
-                <Hash className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="quantidade">
+                  Quantidade de sessões <span className="text-destructive">*</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="quantidade"
+                    type="number"
+                    min="1"
+                    max="500"
+                    value={quantidade}
+                    onChange={(e) => setQuantidade(e.target.value)}
+                    className="pl-9"
+                  />
+                  <Hash className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="preco">
+                  Preço por sessão <span className="text-destructive">*</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="preco"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value={precoPorSessao}
+                    onChange={(e) => {
+                      setPrecoEditadoManualmente(true);
+                      setPrecoPorSessao(e.target.value);
+                    }}
+                    placeholder={
+                      servicoSel ? servicoSel.preco.toFixed(2) : "0,00"
+                    }
+                    className="pl-9"
+                  />
+                  <CircleDollarSign className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                </div>
+                {servicoSel && precoEditadoManualmente ? (
+                  <p className="text-xs text-muted-foreground">
+                    Padrão do serviço: {formatarMoeda(servicoSel.preco)}
+                  </p>
+                ) : null}
+                {erros.preco_por_sessao ? (
+                  <p className="text-sm text-destructive">
+                    {erros.preco_por_sessao[0]}
+                  </p>
+                ) : null}
               </div>
             </div>
           </FormSection>
@@ -374,7 +424,7 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
               <div className="flex items-center gap-2">
                 <Wrench className="size-4 text-muted-foreground" />
                 <span className="text-muted-foreground">
-                  {quantidade || 0} sessões × {formatarMoeda(servicoSel?.preco ?? 0)}
+                  {quantidade || 0} sessões × {formatarMoeda(precoNumero)}
                 </span>
               </div>
               <div className="text-right">
@@ -406,7 +456,13 @@ export function FormularioPacote({ pacientes, servicos, fisios }: Props) {
           </Button>
           <Button
             type="submit"
-            disabled={pending || !pacienteId || !servicoId || !quantidadeOk}
+            disabled={
+              pending ||
+              !pacienteId ||
+              !servicoId ||
+              !quantidadeOk ||
+              precoNumero <= 0
+            }
             aria-busy={pending}
           >
             {pending ? "Criando…" : "Criar pacote e sessões"}
