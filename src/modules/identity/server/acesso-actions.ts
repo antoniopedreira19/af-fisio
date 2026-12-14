@@ -7,6 +7,18 @@ import { erro, type ResultadoAcao } from "@/lib/action-result";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { autorizar } from "./carregar-sessao";
+import type { Papel } from "../domain/papeis";
+
+/**
+ * Papéis que podem ser concedidos pelo card "Acesso ao sistema" do fisio.
+ * `recepcao` fica fora — recepcionistas terão cadastro próprio.
+ */
+const PAPEIS_PERMITIDOS_NO_FISIO = ["fisioterapeuta", "gestor", "admin_tecnico"] as const satisfies readonly Papel[];
+type PapelDoFisio = (typeof PAPEIS_PERMITIDOS_NO_FISIO)[number];
+
+function ehPapelDoFisio(valor: unknown): valor is PapelDoFisio {
+  return typeof valor === "string" && (PAPEIS_PERMITIDOS_NO_FISIO as readonly string[]).includes(valor);
+}
 
 /**
  * Credencial provisória gerada pela equipe para repassar ao fisio.
@@ -43,6 +55,7 @@ function gerarSenhaProvisoria(): string {
 export async function criarAcessoDoFisio(params: {
   fisioId: string;
   email: string;
+  papeis: string[];
 }): Promise<ResultadoAcao<CredencialProvisoria>> {
   const requestId = gerarRequestId();
   const auth = await autorizar("fisioterapeutas.gerenciar");
@@ -59,6 +72,23 @@ export async function criarAcessoDoFisio(params: {
     return erro<CredencialProvisoria>(
       "validacao",
       "E-mail inválido.",
+      requestId,
+    );
+  }
+
+  const papeisUnicos = Array.from(new Set(params.papeis));
+  if (papeisUnicos.length === 0) {
+    return erro<CredencialProvisoria>(
+      "validacao",
+      "Selecione pelo menos um papel.",
+      requestId,
+    );
+  }
+  const papeis = papeisUnicos.filter(ehPapelDoFisio);
+  if (papeis.length !== papeisUnicos.length) {
+    return erro<CredencialProvisoria>(
+      "validacao",
+      "Papel inválido.",
       requestId,
     );
   }
@@ -84,7 +114,17 @@ export async function criarAcessoDoFisio(params: {
     );
   }
 
-  const admin = createSupabaseAdminClient();
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch (e) {
+    console.error(`[req_id=${requestId}] criarAcessoDoFisio.admin_client`, e);
+    return erro<CredencialProvisoria>(
+      "erro_interno",
+      `Serviço de autenticação indisponível (SUPABASE_SERVICE_ROLE_KEY ausente). Código: ${requestId}.`,
+      requestId,
+    );
+  }
   const senha = gerarSenhaProvisoria();
 
   const { data: novoUser, error: erroCriar } =
@@ -113,6 +153,26 @@ export async function criarAcessoDoFisio(params: {
 
   const novoUsuarioId = novoUser.user.id;
 
+  // Conceder papéis (via admin para bypassar RLS, registrando quem concedeu).
+  const papeisRes = await admin
+    .from("usuarios_papeis")
+    .insert(
+      papeis.map((papel) => ({
+        usuario_id: novoUsuarioId,
+        papel,
+        concedido_por: auth.sessao.usuarioId,
+      })),
+    );
+  if (papeisRes.error) {
+    await admin.auth.admin.deleteUser(novoUsuarioId);
+    console.error(`[req_id=${requestId}] criarAcessoDoFisio.papeis`, papeisRes.error);
+    return erro<CredencialProvisoria>(
+      "erro_interno",
+      `Não foi possível conceder os papéis. Código: ${requestId}.`,
+      requestId,
+    );
+  }
+
   // Vincular ao fisio e inserir flag de primeiro login.
   const vinculo = await supabase
     .from("fisioterapeutas")
@@ -120,7 +180,7 @@ export async function criarAcessoDoFisio(params: {
     .eq("id", params.fisioId);
 
   if (vinculo.error) {
-    // Rollback do usuário criado para não deixar órfão.
+    // Rollback do usuário criado para não deixar órfão (cascade apaga papel).
     await admin.auth.admin.deleteUser(novoUsuarioId);
     console.error(`[req_id=${requestId}] criarAcessoDoFisio.vincular`, vinculo.error);
     return erro<CredencialProvisoria>(
@@ -185,7 +245,17 @@ export async function removerAcessoDoFisio(
     );
   }
 
-  const admin = createSupabaseAdminClient();
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch (e) {
+    console.error(`[req_id=${requestId}] removerAcessoDoFisio.admin_client`, e);
+    return erro<{ removido: true }>(
+      "erro_interno",
+      `Serviço de autenticação indisponível (SUPABASE_SERVICE_ROLE_KEY ausente). Código: ${requestId}.`,
+      requestId,
+    );
+  }
   const { error: erroDel } = await admin.auth.admin.deleteUser(fisio.user_id);
   if (erroDel) {
     console.error(`[req_id=${requestId}] removerAcessoDoFisio.deleteUser`, erroDel);

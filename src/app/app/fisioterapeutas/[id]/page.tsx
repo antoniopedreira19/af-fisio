@@ -94,9 +94,13 @@ export default async function FisioDetalhePage({
   const emailDoAcesso =
     aba === "visao-geral" && podeGerenciar && fisio.user_id
       ? await (async () => {
-          const admin = createSupabaseAdminClient();
-          const { data } = await admin.auth.admin.getUserById(fisio.user_id!);
-          return data?.user?.email ?? null;
+          try {
+            const admin = createSupabaseAdminClient();
+            const { data } = await admin.auth.admin.getUserById(fisio.user_id!);
+            return data?.user?.email ?? null;
+          } catch {
+            return null;
+          }
         })()
       : null;
 
