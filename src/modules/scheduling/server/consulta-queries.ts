@@ -95,6 +95,21 @@ function limitesDoDiaBR(data_iso: string): { inicio: string; fim: string } {
   return { inicio, fim };
 }
 
+function somarDiasISO(iso: string, dias: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const data = new Date(y, m - 1, d);
+  data.setDate(data.getDate() + dias);
+  return data.toISOString().slice(0, 10);
+}
+
+export function inicioDaSemanaBR(data_iso: string): string {
+  const [y, m, d] = data_iso.split("-").map(Number);
+  const data = new Date(y, m - 1, d);
+  const diaSemana = data.getDay();
+  const offset = diaSemana === 0 ? -6 : 1 - diaSemana;
+  return somarDiasISO(data_iso, offset);
+}
+
 export const CONSULTA_EXPANDIDA_SELECT = `
   *,
   paciente:pacientes!consultas_paciente_id_fkey (id, nome_completo, telefone),
@@ -111,6 +126,24 @@ export async function listarConsultasDoDia(
 ): Promise<ConsultaExpandida[]> {
   const supabase = await createSupabaseServerClient();
   const { inicio, fim } = limitesDoDiaBR(data_iso);
+  const { data, error } = await supabase
+    .from("consultas")
+    .select(CONSULTA_EXPANDIDA_SELECT)
+    .gte("inicio_em", inicio)
+    .lte("inicio_em", fim)
+    .order("inicio_em");
+  if (error) throw error;
+  return enriquecer(supabase, (data ?? []) as unknown as ConsultaBase[]);
+}
+
+export async function listarConsultasDaSemana(
+  data_iso: string,
+): Promise<ConsultaExpandida[]> {
+  const supabase = await createSupabaseServerClient();
+  const inicioISO = inicioDaSemanaBR(data_iso);
+  const fimISO = somarDiasISO(inicioISO, 5);
+  const inicio = new Date(`${inicioISO}T00:00:00-03:00`).toISOString();
+  const fim = new Date(`${fimISO}T23:59:59.999-03:00`).toISOString();
   const { data, error } = await supabase
     .from("consultas")
     .select(CONSULTA_EXPANDIDA_SELECT)

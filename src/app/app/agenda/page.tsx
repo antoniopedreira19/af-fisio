@@ -8,12 +8,16 @@ import { AlertCallout } from "@/components/ui/alert-callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Topbar } from "@/components/shell/topbar";
 import { autorizar } from "@/modules/identity/server/carregar-sessao";
-import { listarConsultasDoDia } from "@/modules/scheduling/server/consulta-queries";
+import {
+  inicioDaSemanaBR,
+  listarConsultasDaSemana,
+  listarConsultasDoDia,
+} from "@/modules/scheduling/server/consulta-queries";
 import { formatarHora, formatarDataCurta } from "@/lib/data-br";
 import { formatarMoeda } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-import { CalendarioDia } from "./calendario-dia";
+import { CalendarioSemana } from "./calendario-semana";
 import { NavegacaoDia } from "./navegacao-dia";
 import { ToggleModo } from "./toggle-modo";
 
@@ -82,7 +86,11 @@ export default async function AgendaPage({
   const data = params.data?.trim() || dataHojeBR();
   const modo = params.modo === "lista" ? "lista" : "calendario";
 
-  const todas = await listarConsultasDoDia(data);
+  const todas =
+    modo === "calendario"
+      ? await listarConsultasDaSemana(data)
+      : await listarConsultasDoDia(data);
+  const inicioSemana = inicioDaSemanaBR(data);
   const semFisio = todas.filter((c) => !c.fisioterapeuta_id).length;
   const podeGerenciar = sessao.capacidades.has("consultas.gerenciar");
 
@@ -90,7 +98,11 @@ export default async function AgendaPage({
     <>
       <Topbar
         titulo="Agenda"
-        descricao={formatarDataCurta(`${data}T12:00:00Z`)}
+        descricao={
+          modo === "calendario"
+            ? "Visão semanal — clique em uma consulta para abrir."
+            : formatarDataCurta(`${data}T12:00:00Z`)
+        }
         acoes={
           <div className="flex items-center gap-2">
             <ToggleModo modoAtual={modo} />
@@ -105,18 +117,28 @@ export default async function AgendaPage({
         }
       />
       <main className="mx-auto w-full max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
-        <NavegacaoDia dataAtual={data} />
+        <NavegacaoDia dataAtual={data} modo={modo === "calendario" ? "semana" : "dia"} />
 
         {semFisio > 0 ? (
           <AlertCallout
             icon={AlertTriangle}
             variante="aviso"
             titulo="Precisam de atenção"
-            descricao={`${semFisio} consulta${semFisio > 1 ? "s" : ""} de hoje ${semFisio > 1 ? "estão" : "está"} sem fisioterapeuta atribuído.`}
+            descricao={
+              modo === "calendario"
+                ? `${semFisio} consulta${semFisio > 1 ? "s" : ""} da semana ${semFisio > 1 ? "estão" : "está"} sem fisioterapeuta atribuído.`
+                : `${semFisio} consulta${semFisio > 1 ? "s" : ""} de hoje ${semFisio > 1 ? "estão" : "está"} sem fisioterapeuta atribuído.`
+            }
           />
         ) : null}
 
-        {todas.length === 0 ? (
+        {modo === "calendario" ? (
+          <CalendarioSemana
+            consultas={todas}
+            inicioSemana={inicioSemana}
+            hoje={dataHojeBR()}
+          />
+        ) : todas.length === 0 ? (
           <EmptyState
             icon={CalendarDays}
             titulo="Nenhuma consulta marcada para este dia."
@@ -135,8 +157,6 @@ export default async function AgendaPage({
               ) : null
             }
           />
-        ) : modo === "calendario" ? (
-          <CalendarioDia consultas={todas} />
         ) : (
           <ul className="space-y-2">
             {todas.map((c) => {
