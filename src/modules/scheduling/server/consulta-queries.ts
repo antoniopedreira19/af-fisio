@@ -253,7 +253,7 @@ export async function listarConsultasPaginadas(
   const fim = inicio + por_pagina - 1;
 
   const { data, error, count } = await query
-    .order("inicio_em", { ascending: false })
+    .order("inicio_em", { ascending: true })
     .range(inicio, fim);
   if (error) throw error;
 

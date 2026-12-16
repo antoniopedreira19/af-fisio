@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Filter, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -98,6 +98,7 @@ export function FiltrosConsultas({ valores, fisioterapeutas }: FiltrosConsultasP
   const [fisioId, setFisioId] = useState(valores.fisio_id);
 
   const hoje = dataHojeBR();
+  const pacienteUltimoAplicado = useRef(valores.paciente);
 
   const quickRangeAtivo = useMemo(() => {
     if (de === hoje && ate === hoje) return "hoje";
@@ -134,8 +135,19 @@ export function FiltrosConsultas({ valores, fisioterapeutas }: FiltrosConsultasP
     for (const s of final.status) p.append("status", s);
     p.delete("pagamento");
     for (const g of final.pagamento) p.append("pagamento", g);
+    pacienteUltimoAplicado.current = final.paciente;
     router.replace(`${pathname}?${p.toString()}`);
   }
+
+  const aplicarRef = useRef(aplicar);
+  aplicarRef.current = aplicar;
+  useEffect(() => {
+    if (paciente === pacienteUltimoAplicado.current) return;
+    const timer = setTimeout(() => {
+      aplicarRef.current({ paciente });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [paciente]);
 
   function limpar() {
     setDe("");
@@ -220,7 +232,10 @@ export function FiltrosConsultas({ valores, fisioterapeutas }: FiltrosConsultasP
           <DatePicker
             id="f-de"
             value={de}
-            onChange={setDe}
+            onChange={(v) => {
+              setDe(v);
+              aplicar({ de: v });
+            }}
             max={ate || undefined}
           />
         </div>
@@ -229,7 +244,10 @@ export function FiltrosConsultas({ valores, fisioterapeutas }: FiltrosConsultasP
           <DatePicker
             id="f-ate"
             value={ate}
-            onChange={setAte}
+            onChange={(v) => {
+              setAte(v);
+              aplicar({ ate: v });
+            }}
             min={de || undefined}
           />
         </div>
@@ -241,9 +259,6 @@ export function FiltrosConsultas({ valores, fisioterapeutas }: FiltrosConsultasP
             value={paciente}
             onChange={(e) => setPaciente(e.target.value)}
             placeholder="Nome parcial"
-            onKeyDown={(e) => {
-              if (e.key === "Enter") aplicar();
-            }}
           />
         </div>
         <div className="space-y-1.5 lg:col-span-2">
@@ -301,16 +316,13 @@ export function FiltrosConsultas({ valores, fisioterapeutas }: FiltrosConsultasP
           }}
         />
 
-        <div className="ml-auto flex items-center gap-2">
-          <Button size="sm" onClick={() => aplicar()}>
-            Aplicar
-          </Button>
-          {totalAtivos > 0 ? (
+        {totalAtivos > 0 ? (
+          <div className="ml-auto">
             <Button size="sm" variant="outline" onClick={limpar}>
               <X className="size-3.5" /> Limpar
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
