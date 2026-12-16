@@ -37,26 +37,19 @@ function somarDias(iso: string, dias: number): string {
 
 export function NavegacaoDia({
   dataAtual,
-  modo = "dia",
-  rotuloSemana,
 }: {
   dataAtual: string;
-  modo?: "dia" | "semana";
-  rotuloSemana?: string;
+  modo?: "semana";
 }) {
   const router = useRouter();
   const hoje = dataHojeBR();
-  const passo = modo === "semana" ? 7 : 1;
 
   function ir(iso: string) {
-    router.push(`/app/agenda?data=${iso}&modo=${modo === "semana" ? "calendario" : "lista"}`);
+    router.push(`/app/agenda?data=${iso}`);
   }
 
   const [ano, mes] = dataAtual.split("-").map(Number);
-  const rotulo =
-    modo === "semana"
-      ? (rotuloSemana ?? `${MESES_PT[(mes ?? 1) - 1]} ${ano}`)
-      : null;
+  const rotulo = `${MESES_PT[(mes ?? 1) - 1]} ${ano}`;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -70,29 +63,27 @@ export function NavegacaoDia({
         <Button
           variant="outline"
           size="icon"
-          onClick={() => ir(somarDias(dataAtual, -passo))}
-          aria-label={modo === "semana" ? "Semana anterior" : "Dia anterior"}
+          onClick={() => ir(somarDias(dataAtual, -7))}
+          aria-label="Semana anterior"
         >
           <ChevronLeft className="size-4" />
         </Button>
         <Button
           variant="outline"
           size="icon"
-          onClick={() => ir(somarDias(dataAtual, passo))}
-          aria-label={modo === "semana" ? "Próxima semana" : "Próximo dia"}
+          onClick={() => ir(somarDias(dataAtual, 7))}
+          aria-label="Próxima semana"
         >
           <ChevronRight className="size-4" />
         </Button>
-        {rotulo ? (
-          <span className="ml-2 text-lg font-semibold text-foreground">
-            {rotulo}
-          </span>
-        ) : null}
+        <span className="ml-2 text-lg font-semibold text-foreground">
+          {rotulo}
+        </span>
       </div>
       <DatePicker
         value={dataAtual}
         onChange={(iso) => iso && ir(iso)}
-        aria-label={modo === "semana" ? "Escolher semana" : "Escolher data"}
+        aria-label="Escolher semana"
         className="w-[180px]"
       />
     </div>

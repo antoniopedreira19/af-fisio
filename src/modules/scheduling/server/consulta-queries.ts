@@ -154,6 +154,123 @@ export async function listarConsultasDaSemana(
   return enriquecer(supabase, (data ?? []) as unknown as ConsultaBase[]);
 }
 
+export type StatusConsulta =
+  Database["public"]["Enums"]["status_consulta"];
+export type StatusPagamento =
+  Database["public"]["Enums"]["status_cobranca"];
+
+export type FiltroConsultas = {
+  de?: string;
+  ate?: string;
+  paciente?: string;
+  status?: ReadonlyArray<StatusConsulta>;
+  pagamento?: ReadonlyArray<StatusPagamento>;
+  fisioterapeuta_id?: string;
+  pagina?: number;
+  por_pagina?: number;
+};
+
+export type ResultadoConsultasPaginadas = {
+  itens: ConsultaExpandida[];
+  total: number;
+  pagina: number;
+  por_pagina: number;
+  total_paginas: number;
+};
+
+export async function listarConsultasPaginadas(
+  filtro: FiltroConsultas,
+): Promise<ResultadoConsultasPaginadas> {
+  const supabase = await createSupabaseServerClient();
+  const pagina = Math.max(1, filtro.pagina ?? 1);
+  const por_pagina = Math.max(1, Math.min(200, filtro.por_pagina ?? 50));
+
+  let idsPermitidos: string[] | null = null;
+  if (filtro.pagamento && filtro.pagamento.length > 0) {
+    const { data: cobr } = await supabase
+      .from("vw_cobrancas")
+      .select("consulta_id")
+      .in("status", filtro.pagamento as StatusPagamento[]);
+    idsPermitidos = Array.from(
+      new Set(
+        (cobr ?? [])
+          .map((r) => r.consulta_id)
+          .filter((x): x is string => Boolean(x)),
+      ),
+    );
+    if (idsPermitidos.length === 0) {
+      return { itens: [], total: 0, pagina, por_pagina, total_paginas: 0 };
+    }
+  }
+
+  const temBuscaPaciente = Boolean(filtro.paciente?.trim());
+  const select = temBuscaPaciente
+    ? `
+      *,
+      paciente:pacientes!consultas_paciente_id_fkey!inner (id, nome_completo, telefone),
+      servico:servicos!consultas_servico_id_fkey (id, nome, duracao_minutos, preco),
+      fisioterapeuta:fisioterapeutas!consultas_fisioterapeuta_id_fkey (id, nome_completo),
+      pacote:pacotes_sessao!consultas_pacote_id_fkey (
+        id, quantidade_total,
+        servico:servicos!pacotes_sessao_servico_id_fkey (nome)
+      )
+    `
+    : CONSULTA_EXPANDIDA_SELECT;
+
+  let query = supabase
+    .from("consultas")
+    .select(select, { count: "exact" });
+
+  if (filtro.de) {
+    query = query.gte(
+      "inicio_em",
+      new Date(`${filtro.de}T00:00:00-03:00`).toISOString(),
+    );
+  }
+  if (filtro.ate) {
+    query = query.lte(
+      "inicio_em",
+      new Date(`${filtro.ate}T23:59:59.999-03:00`).toISOString(),
+    );
+  }
+  if (filtro.status && filtro.status.length > 0) {
+    query = query.in("status", filtro.status as StatusConsulta[]);
+  }
+  if (filtro.fisioterapeuta_id) {
+    query = query.eq("fisioterapeuta_id", filtro.fisioterapeuta_id);
+  }
+  if (temBuscaPaciente) {
+    query = query.ilike(
+      "paciente.nome_completo",
+      `%${filtro.paciente!.trim()}%`,
+    );
+  }
+  if (idsPermitidos) {
+    query = query.in("id", idsPermitidos);
+  }
+
+  const inicio = (pagina - 1) * por_pagina;
+  const fim = inicio + por_pagina - 1;
+
+  const { data, error, count } = await query
+    .order("inicio_em", { ascending: false })
+    .range(inicio, fim);
+  if (error) throw error;
+
+  const itens = await enriquecer(
+    supabase,
+    (data ?? []) as unknown as ConsultaBase[],
+  );
+  const total = count ?? itens.length;
+  return {
+    itens,
+    total,
+    pagina,
+    por_pagina,
+    total_paginas: Math.max(1, Math.ceil(total / por_pagina)),
+  };
+}
+
 export async function buscarConsultaPorId(
   id: string,
 ): Promise<ConsultaExpandida | null> {

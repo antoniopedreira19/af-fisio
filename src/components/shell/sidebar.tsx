@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarDays,
   CalendarRange,
+  ClipboardList,
   Coins,
   DollarSign,
   LayoutDashboard,
@@ -44,6 +45,12 @@ const ITENS = [
     href: "/app/escala",
     icon: CalendarRange,
     capacidades: ["turnos.ler.todos", "turnos.ler.proprios"],
+  },
+  {
+    label: "Consultas",
+    href: "/app/consultas",
+    icon: ClipboardList,
+    capacidades: ["consultas.ler.todas", "consultas.ler.proprias"],
   },
   {
     label: "Pacientes",
