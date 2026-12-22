@@ -65,6 +65,9 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 | `repasses.fechar` (TASK 007) | — | — | ✅ | ✅ |
 | `repasses.ajustar` (TASK 007) | — | — | ✅ | ✅ |
 | `configuracoes_repasse.gerenciar` (TASK 007) | — | — | ✅ | ✅ |
+| `prontuarios.exportar.vinculados` (Export PDF) | — | ✅ | — | — |
+| `prontuarios.exportar.todos` (Export PDF) | — | — | ✅ | ✅ |
+| `clinica.configurar` (Export PDF) | — | — | ✅ | ✅ |
 
 **Nota de design**:
 - A decisão original (TASK 002 inicial) restringia `admin_tecnico` a dados não-operacionais seguindo least-privilege. Em `2026-10-06` o responsável decidiu dar acesso total ao admin para operar o sistema sem precisar de usuário secundário. Trade-off: perda de minimização de dados; mitigação: `admin_tecnico` continua auditado em toda ação.
@@ -125,6 +128,8 @@ As capacidades abaixo foram adicionadas ao mapa em código (`src/modules/identit
 | Capacidade | recepcao | fisioterapeuta | gestor | admin_tecnico |
 | --- | --- | --- | --- | --- |
 | Prontuário — leitura | — | R* (autorizados) | R (todos — ADR-0010) | R (todos) |
+| Prontuário — exportar PDF | — | A* (autorizados) | A (todos) | A (todos) |
+| Configuração da clínica (identidade visual, CNPJ, responsável técnico) | — | — | C R U | C R U |
 | Evoluções — criar | — | C (próprias consultas) | — | — |
 | Evoluções — alterar | — | U (próprias, com rastro) | — | — |
 | Autorização de vínculo paciente ↔ fisioterapeuta | A ? | — | A | A |

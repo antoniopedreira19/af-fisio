@@ -20,6 +20,7 @@ Entregue na TASK 006.
 - RLS: fisio só vê prontuário dos pacientes com quem tem consulta (via `fisioterapeuta_do_usuario_atual()`).
 - Histórico e auditoria append-only (REVOKE UPDATE, DELETE).
 - Edição direta de prontuário/evolução via REST bypassa auditoria LGPD de leitura — limitação aceita no MVP; fechado em TASK pré-produção.
+- Export de prontuário em PDF: ver `docs/features/export-pdf-prontuario.md`.
 
 ## Limitações herdadas para outras TASKs
 
