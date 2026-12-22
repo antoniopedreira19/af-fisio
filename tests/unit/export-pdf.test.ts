@@ -128,7 +128,7 @@ const fisios: Fisioterapeuta[] = [
 
 const dadosBase: DadosExportPdf = {
   clinica: configCompleta,
-  logo: null,
+  logo: null as DadosExportPdf["logo"],
   paciente,
   prontuario,
   evolucoes: [
