@@ -53,6 +53,7 @@ const paciente: Paciente = {
   endereco_uf: "BA",
   nome_responsavel: null,
   telefone_responsavel: null,
+  profissao: null,
   observacoes: null,
   ativo: true,
   atualizado_em: "2026-12-22T00:00:00Z",

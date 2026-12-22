@@ -63,6 +63,7 @@ export function SecaoDadosPaciente({ paciente, cadastro }: Props) {
         {cadastro === "completo" ? (
           <Campo rotulo="CPF" valor={campoOuTraco(paciente.cpf)} />
         ) : null}
+        <Campo rotulo="Profissão" valor={campoOuTraco(paciente.profissao)} />
         <Campo rotulo="E-mail" valor={campoOuTraco(paciente.email)} />
         {paciente.nome_responsavel ? (
           <>

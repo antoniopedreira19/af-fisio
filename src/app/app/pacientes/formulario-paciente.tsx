@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
+  Briefcase,
   Loader2,
   User,
   Phone,
@@ -219,6 +220,24 @@ export function FormularioPaciente(props: Props) {
                   <p className="text-sm text-destructive">{erros.data_nascimento[0]}</p>
                 ) : null}
               </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="profissao">Profissão</Label>
+              <div className="relative">
+                <Input
+                  id="profissao"
+                  name="profissao"
+                  defaultValue={p?.profissao ?? ""}
+                  placeholder="Ex: estudante, professor, aposentado"
+                  maxLength={100}
+                  autoComplete="organization-title"
+                  className="pl-9"
+                />
+                <Briefcase className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              </div>
+              {erros.profissao ? (
+                <p className="text-sm text-destructive">{erros.profissao[0]}</p>
+              ) : null}
             </div>
           </FormSection>
 

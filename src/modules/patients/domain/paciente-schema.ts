@@ -79,6 +79,7 @@ const pacienteBaseSchema = z.object({
       .regex(cepRegex, "CEP no formato 00000-000.")
       .optional(),
   ),
+  profissao: textoOpcional(100),
   observacoes: textoOpcional(2000),
   fisioterapeuta_dono_id: z.preprocess(
     (v) =>

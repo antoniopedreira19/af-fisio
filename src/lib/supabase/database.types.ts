@@ -733,6 +733,7 @@ export type Database = {
           nome_responsavel: string | null
           observacoes: string | null
           percentual_dono: number
+          profissao: string | null
           telefone: string
           telefone_responsavel: string | null
         }
@@ -759,6 +760,7 @@ export type Database = {
           nome_responsavel?: string | null
           observacoes?: string | null
           percentual_dono?: number
+          profissao?: string | null
           telefone: string
           telefone_responsavel?: string | null
         }
@@ -784,6 +786,7 @@ export type Database = {
           nome_responsavel?: string | null
           observacoes?: string | null
           percentual_dono?: number
+          profissao?: string | null
           telefone?: string
           telefone_responsavel?: string | null
         }
