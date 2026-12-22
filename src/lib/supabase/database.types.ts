@@ -110,6 +110,70 @@ export type Database = {
           },
         ]
       }
+      configuracao_clinica: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          cnpj: string | null
+          criado_em: string
+          email: string | null
+          endereco_bairro: string | null
+          endereco_cep: string | null
+          endereco_cidade: string | null
+          endereco_complemento: string | null
+          endereco_logradouro: string | null
+          endereco_numero: string | null
+          endereco_uf: string | null
+          id: string
+          logo_storage_path: string | null
+          nome_fantasia: string | null
+          responsavel_tecnico_crefito: string | null
+          responsavel_tecnico_nome: string | null
+          telefone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cnpj?: string | null
+          criado_em?: string
+          email?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_complemento?: string | null
+          endereco_logradouro?: string | null
+          endereco_numero?: string | null
+          endereco_uf?: string | null
+          id: string
+          logo_storage_path?: string | null
+          nome_fantasia?: string | null
+          responsavel_tecnico_crefito?: string | null
+          responsavel_tecnico_nome?: string | null
+          telefone?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cnpj?: string | null
+          criado_em?: string
+          email?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_complemento?: string | null
+          endereco_logradouro?: string | null
+          endereco_numero?: string | null
+          endereco_uf?: string | null
+          id?: string
+          logo_storage_path?: string | null
+          nome_fantasia?: string | null
+          responsavel_tecnico_crefito?: string | null
+          responsavel_tecnico_nome?: string | null
+          telefone?: string | null
+        }
+        Relationships: []
+      }
       configuracoes_repasse: {
         Row: {
           criado_em: string
@@ -303,6 +367,7 @@ export type Database = {
           id: string
           leitor_id: string | null
           lido_em: string
+          motivo: string
           prontuario_id: string
         }
         ComputedFields: never
@@ -310,12 +375,14 @@ export type Database = {
           id?: string
           leitor_id?: string | null
           lido_em?: string
+          motivo?: string
           prontuario_id: string
         }
         Update: {
           id?: string
           leitor_id?: string | null
           lido_em?: string
+          motivo?: string
           prontuario_id?: string
         }
         Relationships: [

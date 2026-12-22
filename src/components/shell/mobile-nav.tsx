@@ -6,10 +6,12 @@ import {
   CalendarDays,
   CalendarRange,
   ClipboardList,
+  Coins,
   DollarSign,
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   Stethoscope,
   Users,
   Wrench,
@@ -78,6 +80,18 @@ const ITENS = [
     href: "/app/financeiro",
     icon: DollarSign,
     capacidades: ["cobrancas.ler"],
+  },
+  {
+    label: "Repasses",
+    href: "/app/repasses",
+    icon: Coins,
+    capacidades: ["repasses.ler.proprios", "repasses.ler.todos"],
+  },
+  {
+    label: "Configurações",
+    href: "/app/configuracoes/clinica",
+    icon: Settings,
+    capacidades: ["clinica.configurar"],
   },
 ] as const;
 

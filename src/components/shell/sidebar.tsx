@@ -10,6 +10,7 @@ import {
   DollarSign,
   LayoutDashboard,
   LogOut,
+  Settings,
   Stethoscope,
   Users,
   Wrench,
@@ -81,6 +82,12 @@ const ITENS = [
     href: "/app/repasses",
     icon: Coins,
     capacidades: ["repasses.ler.proprios", "repasses.ler.todos"],
+  },
+  {
+    label: "Configurações",
+    href: "/app/configuracoes/clinica",
+    icon: Settings,
+    capacidades: ["clinica.configurar"],
   },
 ] as const;
 

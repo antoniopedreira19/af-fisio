@@ -11,6 +11,7 @@ import { temAcessoAoProntuario } from "@/modules/clinical/domain/acesso-prontuar
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ehUuid } from "@/lib/utils";
 
+import { BotaoExportarPdf } from "./botao-exportar-pdf";
 import { EditorProntuario } from "./editor-prontuario";
 import { TimelineEvolucoes } from "./timeline-evolucoes";
 
@@ -64,6 +65,7 @@ export default async function ProntuarioPage({
           <BotaoVoltar href={`/app/pacientes/${id}`} rotulo="Voltar ao paciente" />
         }
         titulo={`Prontuário — ${paciente.nome_completo}`}
+        acoes={<BotaoExportarPdf pacienteId={id} />}
       />
       <main className="mx-auto w-full max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
         <div className="grid gap-4 lg:grid-cols-2">
