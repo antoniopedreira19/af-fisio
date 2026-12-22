@@ -44,6 +44,22 @@ function json(body: unknown, status: number): Response {
 }
 
 export async function POST(request: NextRequest, ctx: Params): Promise<Response> {
+  try {
+    return await handlePost(request, ctx);
+  } catch (err) {
+    console.error("[export-pdf] erro nao tratado", err);
+    return json(
+      {
+        codigo: "erro_interno",
+        detalhe:
+          err instanceof Error ? err.message : String(err),
+      },
+      500,
+    );
+  }
+}
+
+async function handlePost(request: NextRequest, ctx: Params): Promise<Response> {
   const sessao = await carregarSessaoAtual();
   if (!sessao) return json({ codigo: "sem_acesso" }, 403);
   if (sessao.papeis.length === 0) return json({ codigo: "sem_acesso" }, 403);
@@ -108,7 +124,13 @@ export async function POST(request: NextRequest, ctx: Params): Promise<Response>
 
   // Configuração da clínica — validada ANTES da auditoria pra não deixar
   // evento `export_pdf` em uma tentativa que não vai gerar PDF.
-  const clinica = await buscarConfiguracaoClinica();
+  let clinica;
+  try {
+    clinica = await buscarConfiguracaoClinica();
+  } catch (err) {
+    console.error("[export-pdf] falha ao buscar configuracao_clinica", err);
+    return json({ codigo: "clinica_nao_configurada" }, 500);
+  }
   if (!camposObrigatoriosPresentes(clinica)) {
     return json({ codigo: "clinica_nao_configurada" }, 500);
   }

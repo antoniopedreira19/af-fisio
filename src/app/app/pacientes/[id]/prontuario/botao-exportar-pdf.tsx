@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { OpcoesExportPdf } from "@/modules/clinical/domain/export-pdf-schema";
 
@@ -32,7 +32,10 @@ function mensagemDoCodigo(codigo?: string): string {
       return "Opções inválidas. Verifique os filtros.";
     case "falha_auditoria":
       return "Falha ao registrar auditoria. Tente novamente.";
+    case "erro_interno":
+      return "Erro interno ao gerar o PDF. Veja o console para detalhes.";
     case "falha_renderizacao":
+      return "Falha ao renderizar o PDF.";
     default:
       return "Falha ao gerar o PDF. Tente novamente.";
   }
@@ -77,12 +80,18 @@ export function BotaoExportarPdf({
 
       if (!res.ok) {
         let codigo: string | undefined;
+        let detalhe: string | undefined;
         try {
-          const j = (await res.json()) as { codigo?: string };
+          const j = (await res.json()) as {
+            codigo?: string;
+            detalhe?: string;
+          };
           codigo = j.codigo;
+          detalhe = j.detalhe;
         } catch {
           codigo = undefined;
         }
+        if (detalhe) console.error("[export-pdf]", codigo, detalhe);
         toast.error(mensagemDoCodigo(codigo));
         return;
       }
@@ -157,23 +166,13 @@ export function BotaoExportarPdf({
                 <Label htmlFor="exp-de" className="text-sm">
                   Evoluções de (opcional)
                 </Label>
-                <Input
-                  id="exp-de"
-                  type="date"
-                  value={de}
-                  onChange={(e) => setDe(e.target.value)}
-                />
+                <DatePicker id="exp-de" value={de} onChange={setDe} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="exp-ate" className="text-sm">
                   Até (opcional)
                 </Label>
-                <Input
-                  id="exp-ate"
-                  type="date"
-                  value={ate}
-                  onChange={(e) => setAte(e.target.value)}
-                />
+                <DatePicker id="exp-ate" value={ate} onChange={setAte} />
               </div>
             </div>
           ) : null}
