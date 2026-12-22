@@ -25,7 +25,7 @@ const base: ConfiguracaoClinica = {
 };
 
 describe("camposObrigatoriosPresentes", () => {
-  it("retorna true quando os 3 obrigatorios estao preenchidos", () => {
+  it("retorna true quando nome_fantasia esta preenchido", () => {
     expect(camposObrigatoriosPresentes(base)).toBe(true);
   });
 
@@ -41,15 +41,13 @@ describe("camposObrigatoriosPresentes", () => {
     expect(camposObrigatoriosPresentes({ ...base, nome_fantasia: "   " })).toBe(false);
   });
 
-  it("retorna false quando responsavel_tecnico_nome e null", () => {
-    expect(camposObrigatoriosPresentes({ ...base, responsavel_tecnico_nome: null })).toBe(false);
-  });
-
-  it("retorna false quando responsavel_tecnico_crefito e null", () => {
-    expect(camposObrigatoriosPresentes({ ...base, responsavel_tecnico_crefito: null })).toBe(false);
-  });
-
-  it("retorna false quando responsavel_tecnico_crefito e vazio", () => {
-    expect(camposObrigatoriosPresentes({ ...base, responsavel_tecnico_crefito: "" })).toBe(false);
+  it("retorna true mesmo sem responsavel tecnico (nao e mais obrigatorio)", () => {
+    expect(
+      camposObrigatoriosPresentes({
+        ...base,
+        responsavel_tecnico_nome: null,
+        responsavel_tecnico_crefito: null,
+      }),
+    ).toBe(true);
   });
 });

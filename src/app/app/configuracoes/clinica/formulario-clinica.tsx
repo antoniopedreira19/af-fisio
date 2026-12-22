@@ -287,19 +287,16 @@ export function FormularioClinica({ config }: { config: ConfiguracaoClinica }) {
 
           <FormSection
             icone={Stethoscope}
-            titulo="Responsável técnico"
-            descricao="Profissional e registro CREFITO que respondem pela clínica."
+            titulo="Responsável técnico (opcional)"
+            descricao="Usado em documentos administrativos da clínica. O CREFITO que aparece no prontuário é o do fisioterapeuta responsável pelo paciente."
           >
             <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
               <div className="space-y-1.5">
-                <Label htmlFor="responsavel_tecnico_nome">
-                  Nome <span className="text-destructive">*</span>
-                </Label>
+                <Label htmlFor="responsavel_tecnico_nome">Nome</Label>
                 <Input
                   id="responsavel_tecnico_nome"
                   name="responsavel_tecnico_nome"
                   defaultValue={config.responsavel_tecnico_nome ?? ""}
-                  required
                 />
                 {erros.responsavel_tecnico_nome ? (
                   <p className="text-sm text-destructive">
@@ -308,15 +305,12 @@ export function FormularioClinica({ config }: { config: ConfiguracaoClinica }) {
                 ) : null}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="responsavel_tecnico_crefito">
-                  CREFITO <span className="text-destructive">*</span>
-                </Label>
+                <Label htmlFor="responsavel_tecnico_crefito">CREFITO</Label>
                 <Input
                   id="responsavel_tecnico_crefito"
                   name="responsavel_tecnico_crefito"
                   defaultValue={config.responsavel_tecnico_crefito ?? ""}
                   placeholder="Ex: 12345-F"
-                  required
                 />
                 {erros.responsavel_tecnico_crefito ? (
                   <p className="text-sm text-destructive">

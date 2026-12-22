@@ -153,6 +153,10 @@ const dadosBase: DadosExportPdf = {
     crefito: "12345-F",
     papel: "fisioterapeuta",
   },
+  fisioResponsavel: {
+    nome: "Fábio Arcanjo",
+    crefito: "12345-F",
+  },
   geradoEm: "22/12/2026 14:35",
 };
 
@@ -192,13 +196,16 @@ describe("exportarProntuarioPdf", () => {
     ).rejects.toBeInstanceOf(ErroExportPdf);
   });
 
-  it("lanca clinica_nao_configurada quando responsavel_tecnico_crefito vazio", async () => {
-    await expect(
-      exportarProntuarioPdf({
-        ...dadosBase,
-        clinica: { ...configCompleta, responsavel_tecnico_crefito: "" },
-      }),
-    ).rejects.toMatchObject({ codigo: "clinica_nao_configurada" });
+  it("gera PDF quando responsavel_tecnico esta vazio (nao e mais obrigatorio)", async () => {
+    const b = await exportarProntuarioPdf({
+      ...dadosBase,
+      clinica: {
+        ...configCompleta,
+        responsavel_tecnico_nome: null,
+        responsavel_tecnico_crefito: null,
+      },
+    });
+    expect(b.subarray(0, 4).toString("ascii")).toBe("%PDF");
   });
 
   // Review Focus 3 — logo deletada do Storage

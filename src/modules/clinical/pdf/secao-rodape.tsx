@@ -8,6 +8,11 @@ export type Exportador = {
   papel: string;
 };
 
+export type FisioResponsavel = {
+  nome: string;
+  crefito: string | null;
+};
+
 const ROTULO_PAPEL: Record<string, string> = {
   recepcao: "Recepção",
   fisioterapeuta: "Fisioterapeuta",
@@ -15,7 +20,13 @@ const ROTULO_PAPEL: Record<string, string> = {
   admin_tecnico: "Admin técnico",
 };
 
-function assinatura(exportador: Exportador, geradoEm: string): string {
+function linhaResponsavel(fisio: FisioResponsavel): string {
+  const nome = fisio.nome;
+  const crefito = fisio.crefito ? ` · CREFITO ${fisio.crefito}` : "";
+  return `Fisioterapeuta responsável: ${nome}${crefito}`;
+}
+
+function linhaExportador(exportador: Exportador, geradoEm: string): string {
   const quem = exportador.crefito
     ? `${exportador.nome} · CREFITO ${exportador.crefito}`
     : `${exportador.nome} (${ROTULO_PAPEL[exportador.papel] ?? exportador.papel})`;
@@ -25,10 +36,12 @@ function assinatura(exportador: Exportador, geradoEm: string): string {
 export function SecaoRodape({
   nomePaciente,
   exportador,
+  fisioResponsavel,
   geradoEm,
 }: {
   nomePaciente: string;
   exportador: Exportador;
+  fisioResponsavel: FisioResponsavel | null;
   geradoEm: string;
 }) {
   return (
@@ -36,8 +49,13 @@ export function SecaoRodape({
       <Text style={estilos.rodapeMarcaDagua}>
         Documento confidencial — LGPD · dados pessoais sensíveis
       </Text>
+      {fisioResponsavel ? (
+        <Text style={estilos.rodapeAssinatura}>
+          {linhaResponsavel(fisioResponsavel)}
+        </Text>
+      ) : null}
       <Text style={estilos.rodapeAssinatura}>
-        {assinatura(exportador, geradoEm)}
+        {linhaExportador(exportador, geradoEm)}
       </Text>
       <Text
         style={estilos.rodapePagina}

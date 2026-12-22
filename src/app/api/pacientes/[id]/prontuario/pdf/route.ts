@@ -185,7 +185,50 @@ async function handlePost(request: NextRequest, ctx: Params): Promise<Response> 
   // para o shape que exportarProntuarioPdf espera.
   const consultas = consultasDoPaciente.map((c) => c as unknown as DadosExportPdf["consultas"][number]);
 
-  // Exportador (quem gerou o PDF)
+  // Fisio responsável pelo paciente: prioridade
+  //   (1) paciente.fisioterapeuta_dono_id
+  //   (2) fisio com mais consultas com este paciente
+  //   (3) fisio do usuário logado (fallback)
+  let fisioResponsavelId: string | null =
+    paciente.fisioterapeuta_dono_id ?? null;
+  if (!fisioResponsavelId) {
+    const contagem = new Map<string, number>();
+    for (const c of consultasDoPaciente) {
+      if (c.fisioterapeuta_id) {
+        contagem.set(
+          c.fisioterapeuta_id,
+          (contagem.get(c.fisioterapeuta_id) ?? 0) + 1,
+        );
+      }
+    }
+    let maiorContagem = 0;
+    for (const [id, qtd] of contagem) {
+      if (qtd > maiorContagem) {
+        maiorContagem = qtd;
+        fisioResponsavelId = id;
+      }
+    }
+  }
+
+  let fisioResponsavel: {
+    nome: string;
+    crefito: string | null;
+  } | null = null;
+  if (fisioResponsavelId) {
+    const { data: fisioResp } = await supabase
+      .from("fisioterapeutas")
+      .select("nome_completo, registro_profissional")
+      .eq("id", fisioResponsavelId)
+      .maybeSingle();
+    if (fisioResp) {
+      fisioResponsavel = {
+        nome: fisioResp.nome_completo,
+        crefito: fisioResp.registro_profissional ?? null,
+      };
+    }
+  }
+
+  // Exportador (quem gerou o PDF — vai no rodapé como auditoria)
   const exportador = {
     nome: fisioLogado?.nome_completo ?? sessao.email ?? "Usuário",
     crefito: fisioLogado?.registro_profissional ?? null,
@@ -212,6 +255,7 @@ async function handlePost(request: NextRequest, ctx: Params): Promise<Response> 
       fisios,
       opcoes: parsed.data,
       exportador,
+      fisioResponsavel,
       geradoEm,
     });
 

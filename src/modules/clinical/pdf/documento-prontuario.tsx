@@ -6,7 +6,11 @@ import type { LogoCarregada } from "@/modules/clinic-config/server/carregar-logo
 
 import { estilos } from "./estilos";
 import { SecaoCabecalho } from "./secao-cabecalho";
-import { SecaoRodape, type Exportador } from "./secao-rodape";
+import {
+  SecaoRodape,
+  type Exportador,
+  type FisioResponsavel,
+} from "./secao-rodape";
 import { SecaoDadosPaciente } from "./secao-dados-paciente";
 import { SecaoAvaliacao } from "./secao-avaliacao";
 import { SecaoEvolucoes, type ItemOrdenado } from "./secao-evolucoes";
@@ -26,6 +30,7 @@ export type DocumentoProntuarioProps = {
     cadastro: "completo" | "resumido";
   };
   exportador: Exportador;
+  fisioResponsavel: FisioResponsavel | null;
   geradoEm: string;
 };
 
@@ -38,6 +43,7 @@ export function DocumentoProntuario(props: DocumentoProntuarioProps) {
     itensEvolucoes,
     opcoes,
     exportador,
+    fisioResponsavel,
     geradoEm,
   } = props;
 
@@ -54,6 +60,7 @@ export function DocumentoProntuario(props: DocumentoProntuarioProps) {
         <SecaoRodape
           nomePaciente={paciente.nome_completo}
           exportador={exportador}
+          fisioResponsavel={fisioResponsavel}
           geradoEm={geradoEm}
         />
 

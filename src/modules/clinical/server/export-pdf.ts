@@ -9,7 +9,7 @@ import type { LogoCarregada } from "@/modules/clinic-config/server/carregar-logo
 import type { OpcoesExportPdf } from "@/modules/clinical/domain/export-pdf-schema";
 
 import { DocumentoProntuario } from "../pdf/documento-prontuario";
-import type { Exportador } from "../pdf/secao-rodape";
+import type { Exportador, FisioResponsavel } from "../pdf/secao-rodape";
 import type { ItemOrdenado } from "../pdf/secao-evolucoes";
 
 type Paciente = Database["public"]["Tables"]["pacientes"]["Row"];
@@ -28,6 +28,7 @@ export type DadosExportPdf = {
   fisios: Fisioterapeuta[];
   opcoes: OpcoesExportPdf;
   exportador: Exportador;
+  fisioResponsavel: FisioResponsavel | null;
   geradoEm: string;
 };
 
@@ -110,6 +111,7 @@ export async function exportarProntuarioPdf(
         itensEvolucoes,
         opcoes: dados.opcoes,
         exportador: dados.exportador,
+        fisioResponsavel: dados.fisioResponsavel,
         geradoEm: dados.geradoEm,
       }),
     );
