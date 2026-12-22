@@ -149,6 +149,28 @@ describe("mapa de capacidades", () => {
     });
   });
 
+  describe("capacidades de export de prontuário e configuração da clínica", () => {
+    it.each([
+      // prontuarios.exportar.vinculados — só fisio
+      ["prontuarios.exportar.vinculados", "fisioterapeuta", true],
+      ["prontuarios.exportar.vinculados", "recepcao", false],
+      ["prontuarios.exportar.vinculados", "gestor", false],
+      ["prontuarios.exportar.vinculados", "admin_tecnico", false],
+      // prontuarios.exportar.todos — gestor + admin
+      ["prontuarios.exportar.todos", "gestor", true],
+      ["prontuarios.exportar.todos", "admin_tecnico", true],
+      ["prontuarios.exportar.todos", "fisioterapeuta", false],
+      ["prontuarios.exportar.todos", "recepcao", false],
+      // clinica.configurar — gestor + admin
+      ["clinica.configurar", "gestor", true],
+      ["clinica.configurar", "admin_tecnico", true],
+      ["clinica.configurar", "fisioterapeuta", false],
+      ["clinica.configurar", "recepcao", false],
+    ] as const)("%s em %s => %s", (capacidade, papel, esperado) => {
+      expect(temCapacidade([papel], capacidade)).toBe(esperado);
+    });
+  });
+
   describe("gestor = sócio com acesso total (ADR-0010)", () => {
     it.each([
       "pacientes.gerenciar",

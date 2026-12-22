@@ -26,6 +26,7 @@ export async function buscarProntuarioDoPaciente(
     await supabase.from("eventos_leitura_prontuario").insert({
       prontuario_id: data.id,
       leitor_id: user.id,
+      motivo: "leitura_tela",
     });
   }
 
