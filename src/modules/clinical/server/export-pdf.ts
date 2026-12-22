@@ -5,6 +5,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import type { Database } from "@/lib/supabase/database.types";
 import { camposObrigatoriosPresentes } from "@/modules/clinic-config/domain/configuracao-validacao";
 import type { ConfiguracaoClinica } from "@/modules/clinic-config/domain/configuracao-types";
+import type { LogoCarregada } from "@/modules/clinic-config/server/carregar-logo-clinica";
 import type { OpcoesExportPdf } from "@/modules/clinical/domain/export-pdf-schema";
 
 import { DocumentoProntuario } from "../pdf/documento-prontuario";
@@ -19,7 +20,7 @@ type Fisioterapeuta = Database["public"]["Tables"]["fisioterapeutas"]["Row"];
 
 export type DadosExportPdf = {
   clinica: ConfiguracaoClinica;
-  logo: ArrayBuffer | null;
+  logo: LogoCarregada | null;
   paciente: Paciente;
   prontuario: Prontuario;
   evolucoes: Evolucao[];

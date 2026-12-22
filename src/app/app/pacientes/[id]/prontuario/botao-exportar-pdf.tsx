@@ -22,12 +22,16 @@ function mensagemDoCodigo(codigo?: string): string {
   switch (codigo) {
     case "sem_acesso":
       return "Você não tem acesso ao prontuário deste paciente.";
+    case "sem_capacidade":
+      return "Seu papel não permite exportar prontuários.";
     case "paciente_nao_encontrado":
       return "Paciente não encontrado.";
     case "clinica_nao_configurada":
       return "Configure a clínica em Configurações > Clínica antes de exportar.";
     case "invalido":
       return "Opções inválidas. Verifique os filtros.";
+    case "falha_auditoria":
+      return "Falha ao registrar auditoria. Tente novamente.";
     case "falha_renderizacao":
     default:
       return "Falha ao gerar o PDF. Tente novamente.";

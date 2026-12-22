@@ -2,6 +2,7 @@ import { Document, Page } from "@react-pdf/renderer";
 
 import type { Database } from "@/lib/supabase/database.types";
 import type { ConfiguracaoClinica } from "@/modules/clinic-config/domain/configuracao-types";
+import type { LogoCarregada } from "@/modules/clinic-config/server/carregar-logo-clinica";
 
 import { estilos } from "./estilos";
 import { SecaoCabecalho } from "./secao-cabecalho";
@@ -15,7 +16,7 @@ type Prontuario = Database["public"]["Tables"]["prontuarios"]["Row"];
 
 export type DocumentoProntuarioProps = {
   clinica: ConfiguracaoClinica;
-  logo: ArrayBuffer | null;
+  logo: LogoCarregada | null;
   paciente: Paciente;
   prontuario: Prontuario;
   itensEvolucoes: ItemOrdenado[];

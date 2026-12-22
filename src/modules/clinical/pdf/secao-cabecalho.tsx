@@ -1,6 +1,7 @@
 import { Image, Text, View } from "@react-pdf/renderer";
 
 import type { ConfiguracaoClinica } from "@/modules/clinic-config/domain/configuracao-types";
+import type { LogoCarregada } from "@/modules/clinic-config/server/carregar-logo-clinica";
 
 import { estilos } from "./estilos";
 
@@ -22,7 +23,7 @@ export function SecaoCabecalho({
   logo,
 }: {
   clinica: ConfiguracaoClinica;
-  logo: ArrayBuffer | null;
+  logo: LogoCarregada | null;
 }) {
   const endereco = formatarEndereco(clinica);
   const contato = [
@@ -36,8 +37,10 @@ export function SecaoCabecalho({
   return (
     <View style={estilos.cabecalho} fixed>
       {logo ? (
+        // Formato detectado por magic bytes pelo React-PDF — cobre png/jpg/webp
+        // sem depender de `format` (que não aceita 'webp' no typing atual).
         <Image
-          src={{ data: Buffer.from(logo), format: "png" }}
+          src={Buffer.from(logo.bytes)}
           style={estilos.cabecalhoLogo}
         />
       ) : null}
